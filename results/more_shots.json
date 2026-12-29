@@ -1,0 +1,98 @@
+{
+ "c": [
+  1.0,
+  0.6
+ ],
+ "rho": [
+  1e-06,
+  3e-07
+ ],
+ "floor_any_shots": 0.036133485273226865,
+ "limit_any_shots": 0.021979602564651965,
+ "rows": [
+  {
+   "shots": 1000,
+   "repeats": 2000,
+   "usual_half_width": 0.09916902742288038,
+   "usual_coverage": 0.9445,
+   "usual_rmse": 0.050748812005799705,
+   "plan_shots_used": 1000,
+   "plan_half_width": 0.1378878812486563,
+   "plan_coverage": 0.9945,
+   "plan_rmse": 0.050664780338315,
+   "limit": 0.06563337571082392
+  },
+  {
+   "shots": 3000,
+   "repeats": 2000,
+   "usual_half_width": 0.05725526467787336,
+   "usual_coverage": 0.955,
+   "usual_rmse": 0.028712935064183192,
+   "plan_shots_used": 3000,
+   "plan_half_width": 0.08071344527187943,
+   "plan_coverage": 0.993,
+   "plan_rmse": 0.02972004410743312,
+   "limit": 0.03899968202860051
+  },
+  {
+   "shots": 10000,
+   "repeats": 2000,
+   "usual_half_width": 0.03136,
+   "usual_coverage": 0.9265,
+   "usual_rmse": 0.017214941231385165,
+   "plan_shots_used": 10000,
+   "plan_half_width": 0.047896639644967806,
+   "plan_coverage": 0.9975,
+   "plan_rmse": 0.016652088459617537,
+   "limit": 0.02490157016448739
+  },
+  {
+   "shots": 30000,
+   "repeats": 2000,
+   "usual_half_width": 0.018105704441786663,
+   "usual_coverage": 0.503,
+   "usual_rmse": 0.020153914989947386,
+   "plan_shots_used": 30000,
+   "plan_half_width": 0.036817032410632784,
+   "plan_coverage": 0.9965,
+   "plan_rmse": 0.013749351768595684,
+   "limit": 0.0219798716364112
+  },
+  {
+   "shots": 100000,
+   "repeats": 2000,
+   "usual_half_width": 0.009916902742288038,
+   "usual_coverage": 0.0,
+   "usual_rmse": 0.05911989359012308,
+   "plan_shots_used": 51385,
+   "plan_half_width": 0.036133485274783265,
+   "plan_coverage": 0.998,
+   "plan_rmse": 0.014630373523746125,
+   "limit": 0.021979602564651965
+  },
+  {
+   "shots": 300000,
+   "repeats": 400,
+   "usual_half_width": 0.0057255264677873365,
+   "usual_coverage": 0.0,
+   "usual_rmse": 0.1768258375335832,
+   "plan_shots_used": 51385,
+   "plan_half_width": 0.036133485274783265,
+   "plan_coverage": 0.9975,
+   "plan_rmse": 0.014714679287947119,
+   "limit": 0.021979602564651965
+  },
+  {
+   "shots": 1000000,
+   "repeats": 400,
+   "usual_half_width": 0.003136,
+   "usual_coverage": 0.0,
+   "usual_rmse": 0.5899541387960295,
+   "plan_shots_used": 51385,
+   "plan_half_width": 0.036133485274783265,
+   "plan_coverage": 0.9925,
+   "plan_rmse": 0.015006315847817853,
+   "limit": 0.021979602564651965
+  }
+ ]
+}

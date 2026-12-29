@@ -1,0 +1,36 @@
+{
+ "rows": [
+  {
+   "k": 3,
+   "limit": 0.07217194101364915,
+   "shots": 284,
+   "error_of_best_test": 0.0984
+  },
+  {
+   "k": 2,
+   "limit": 0.24492357924784147,
+   "shots": 262,
+   "error_of_best_test": 0.099335
+  },
+  {
+   "k": 5,
+   "limit": 0.25333075227435936,
+   "shots": 391,
+   "error_of_best_test": 0.098805
+  },
+  {
+   "k": 5,
+   "limit": 0.30034318349124545,
+   "shots": 426,
+   "error_of_best_test": 0.0984
+  },
+  {
+   "k": 4,
+   "limit": 0.14115754331273878,
+   "shots": 545,
+   "error_of_best_test": 0.099495
+  }
+ ],
+ "smallest_error": 0.0984,
+ "pass": true
+}

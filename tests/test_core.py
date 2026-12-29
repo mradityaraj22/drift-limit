@@ -87,3 +87,12 @@ def test_any_order_never_beats_floor():
 def test_bad_input(c, rho):
     with pytest.raises(ValueError):
         floor(c, rho, 10)
+
+
+@pytest.mark.parametrize("diff", [0, 1e-15, 1e-12, 1e-9, 1e-7, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1])
+def test_nearly_equal_drift_bounds(diff):
+    """Found by the device experiment: bounds that differ only by rounding gave a useless plan."""
+    c, rho = [3.0, 3.0, 3.4], np.array([6.4625e-6, 6.4625e-6 * (1 + diff), 2.87e-7])
+    p = plan(c, rho, 200_000)
+    assert p.gap < 0.01
+    assert p.half_width == pytest.approx(plan(c, [6.4625e-6, 6.4625e-6, 2.87e-7], 200_000).half_width, rel=diff + 0.01)

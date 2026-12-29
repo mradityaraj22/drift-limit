@@ -1,0 +1,41 @@
+{
+ "half_width": 0.1703684844314615,
+ "shots": 3175,
+ "rows": [
+  {
+   "what": "steady drift, 1 times the bound",
+   "coverage": 0.99575,
+   "repeats": 4000
+  },
+  {
+   "what": "steady drift, 2 times the bound",
+   "coverage": 0.91025,
+   "repeats": 4000
+  },
+  {
+   "what": "steady drift, 5 times the bound",
+   "coverage": 0.00325,
+   "repeats": 4000
+  },
+  {
+   "what": "steady drift, 10 times the bound",
+   "coverage": 0.0,
+   "repeats": 4000
+  },
+  {
+   "what": "one sudden jump of 0.05",
+   "coverage": 0.9955,
+   "repeats": 4000
+  },
+  {
+   "what": "one sudden jump of 0.1",
+   "coverage": 0.8665,
+   "repeats": 4000
+  },
+  {
+   "what": "one sudden jump of 0.2",
+   "coverage": 0.837,
+   "repeats": 4000
+  }
+ ]
+}

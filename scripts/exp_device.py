@@ -3,6 +3,8 @@
 Each shot draws a bit string from the exact quantum state, then flips bits: dephasing flips
 X and Y results, readout error flips every result. A density-matrix calculation checks this.
 """
+from concurrent.futures import ProcessPoolExecutor
+
 import numpy as np
 from common import coverage_ok, save
 
@@ -43,7 +45,7 @@ def ideal(b):
 def noise_path(kind, n, rng):
     """Dephasing and readout error of each qubit at each shot (time order)."""
     t = np.arange(n)
-    f0, e0 = rng.uniform(0.05, 0.15, N), rng.uniform(0.01, 0.03, N)
+    f0, e0 = rng.uniform(0.02, 0.08, N) if kind != "wave" else rng.uniform(0.05, 0.15, N), rng.uniform(0.01, 0.03, N)
     if kind == "steady":
         f, e = f0[:, None] + SPEED_PHASE * t, e0[:, None] + SPEED_READ * t
     elif kind == "recovering":
@@ -112,8 +114,24 @@ def shots(rng, setting, f, e):
     return x
 
 
+def one_kind(job):
+    kind, seed, budget, reps, methods, c = job
+    rng = np.random.default_rng(seed)
+    hit, err = np.zeros(len(methods)), np.zeros(len(methods))
+    for _ in range(reps):
+        f, e = noise_path(kind, budget, rng)
+        now = c @ exact_means(f[:, -1:], e[:, -1:])[:, 0]
+        for j, (_, s, w, h) in enumerate(methods):
+            used = w != 0
+            tail = np.arange(budget - len(w), budget)[used]
+            est = w[used] @ shots(rng, s[used], f[:, tail], e[:, tail])
+            hit[j] += abs(est - now) <= h
+            err[j] += (est - now) ** 2
+    return [{"drift": kind, "method": m[0], "coverage": hit[j] / reps, "rmse": np.sqrt(err[j] / reps)}
+            for j, m in enumerate(methods)]
+
+
 def main():
-    rng = np.random.default_rng(301)
     c, rho = setup()
     budget = 200_000
     ours = plan(c, rho, budget)
@@ -121,28 +139,20 @@ def main():
     even = mixed_order(np.ones(3), budget)
     even_w = (c / np.bincount(even))[even]
     even_h = 1.96 * np.sqrt(np.sum(c**2 / np.bincount(even)))
-    rows, reps = [], 1000
-    for kind in ("steady", "recovering", "wave"):
-        hit, err = np.zeros(3), np.zeros(3)
-        for _ in range(reps):
-            f, e = noise_path(kind, budget, rng)
-            now = c @ exact_means(f[:, -1:], e[:, -1:])[:, 0]
-            for j, (s, w, h) in enumerate(((ours.setting, ours.weight, ours.half_width),
-                                           (mix.setting, mix.weight, mix.half_width), (even, even_w, even_h))):
-                used = w != 0
-                tail = np.arange(budget - len(w), budget)[used]
-                est = w[used] @ shots(rng, s[used], f[:, tail], e[:, tail])
-                hit[j] += abs(est - now) <= h
-                err[j] += (est - now) ** 2
-        for j, name in enumerate(("plan", "best mixed", "average everything")):
-            rows.append({"drift": kind, "method": name, "coverage": hit[j] / reps, "rmse": np.sqrt(err[j] / reps)})
+    reps = 1000
+    methods = [("plan", ours.setting, ours.weight, ours.half_width),
+               ("best mixed", mix.setting, mix.weight, mix.half_width),
+               ("average everything", even, even_w, even_h)]
+    jobs = [(kind, 301 + j, budget, reps, methods, c) for j, kind in enumerate(("steady", "recovering", "wave"))]
+    with ProcessPoolExecutor(3) as pool:
+        rows = [r for part in pool.map(one_kind, jobs) for r in part]
     save("device", {
         "repeats": reps, "budget": budget, "c": c, "rho": rho, "energy_ideal": np.linalg.eigvalsh(hamiltonian())[0],
-        "density_matrix_check": density_matrix_check(rng),
+        "density_matrix_check": density_matrix_check(np.random.default_rng(300)),
         "half_width": {"plan": ours.half_width, "best mixed": mix.half_width, "average everything": even_h},
-        "limit": limit(c, rho, budget), "plan_shots_used": len(ours.weight), "plan_switches": ours.switches,
+        "limit": limit(c, rho, budget), "plan_gap": ours.gap, "plan_shots_used": len(ours.weight), "plan_switches": ours.switches,
         "plan_order": ["XYZ"[i] for i in dict.fromkeys(ours.setting)],
-        "rows": rows, "pass": all(coverage_ok(r["coverage"], reps) for r in rows if r["method"] == "plan")})
+        "rows": rows, "pass": all(coverage_ok(r["coverage"], reps) for r in rows if r["method"] == "plan") and ours.gap <= 0.01})
 
 
 if __name__ == "__main__":

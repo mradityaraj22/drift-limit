@@ -1,5 +1,6 @@
 """Tests A, B, C, F and H: is the calculated optimum right, and how much does the order matter?"""
 import itertools
+from concurrent.futures import ProcessPoolExecutor
 
 import cvxpy as cp
 import numpy as np
@@ -48,20 +49,23 @@ def window_plan(order, c, rho):
     return best
 
 
+def one_problem(problem):
+    c, rho = problem
+    k, shots = len(c), 400_000
+    p = plan(c, rho, shots)
+    mixed = fixed_plan(mixed_order(np.abs(c) * np.cbrt(rho), shots), c, rho).half_width
+    return {"k": k, "plan": p.half_width, "floor": p.floor, "limit": limit(c, rho, shots),
+            "mixed": mixed, "mixed_formula": mixed_floor(c, rho),
+            "window_equal": window_plan(mixed_order(np.ones(k), shots), c, rho),
+            "min_shots": int(np.bincount(p.setting, minlength=k).min()),
+            "shots_used": len(p.weight), "switches": p.switches}
+
+
 def many_problems(spread, count, seed):
-    rng, rows = np.random.default_rng(seed), []
-    for _ in range(count):
-        k = int(rng.integers(2, 9))
-        c, rho = random_problem(rng, k, 1e-5 / spread, 1e-5)
-        shots = 400_000
-        p = plan(c, rho, shots)
-        shares = np.abs(c) * np.cbrt(rho)
-        mixed = fixed_plan(mixed_order(shares, shots), c, rho).half_width
-        rows.append({"k": k, "plan": p.half_width, "floor": p.floor, "limit": limit(c, rho, shots),
-                     "mixed": mixed, "mixed_formula": mixed_floor(c, rho),
-                     "window_equal": window_plan(mixed_order(np.ones(k), shots), c, rho),
-                     "min_shots": int(np.bincount(p.setting, minlength=k).min()),
-                     "shots_used": len(p.weight), "switches": p.switches})
+    rng = np.random.default_rng(seed)
+    problems = [random_problem(rng, int(rng.integers(2, 9)), 1e-5 / spread, 1e-5) for _ in range(count)]
+    with ProcessPoolExecutor(6) as pool:
+        rows = list(pool.map(one_problem, problems, chunksize=5))
     a = {key: np.array([r[key] for r in rows]) for key in rows[0]}
     big = a["min_shots"] >= 100
     gain, gain_w = 1 - a["plan"] / a["mixed"], 1 - a["plan"] / a["window_equal"]

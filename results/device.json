@@ -1,0 +1,87 @@
+{
+ "repeats": 1000,
+ "budget": 200000,
+ "c": [
+  3.0,
+  3.0,
+  3.4
+ ],
+ "rho": [
+  6.462502259391819e-06,
+  6.46250225939182e-06,
+  2.8698787060660795e-07
+ ],
+ "energy_ideal": -5.625949990572506,
+ "density_matrix_check": 3.3306690738754696e-16,
+ "half_width": {
+  "plan": 0.3391737500581943,
+  "best mixed": 0.37672093493742376,
+  "average everything": 0.04127186590483818
+ },
+ "limit": 0.2062966722197827,
+ "plan_gap": 3.1352984652954774e-09,
+ "plan_shots_used": 34450,
+ "plan_switches": 6646,
+ "plan_order": [
+  "Z",
+  "Y",
+  "X"
+ ],
+ "rows": [
+  {
+   "drift": "steady",
+   "method": "plan",
+   "coverage": 1.0,
+   "rmse": 0.05022681762847106
+  },
+  {
+   "drift": "steady",
+   "method": "best mixed",
+   "coverage": 1.0,
+   "rmse": 0.05698147276190425
+  },
+  {
+   "drift": "steady",
+   "method": "average everything",
+   "coverage": 0.0,
+   "rmse": 1.2286655418323784
+  },
+  {
+   "drift": "recovering",
+   "method": "plan",
+   "coverage": 1.0,
+   "rmse": 0.1040864923674209
+  },
+  {
+   "drift": "recovering",
+   "method": "best mixed",
+   "coverage": 1.0,
+   "rmse": 0.1153179166026339
+  },
+  {
+   "drift": "recovering",
+   "method": "average everything",
+   "coverage": 0.0,
+   "rmse": 2.208554750734576
+  },
+  {
+   "drift": "wave",
+   "method": "plan",
+   "coverage": 1.0,
+   "rmse": 0.05235376337473943
+  },
+  {
+   "drift": "wave",
+   "method": "best mixed",
+   "coverage": 1.0,
+   "rmse": 0.06103876125128537
+  },
+  {
+   "drift": "wave",
+   "method": "average everything",
+   "coverage": 0.196,
+   "rmse": 0.15043318975113654
+  }
+ ],
+ "pass": true
+}

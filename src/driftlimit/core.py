@@ -76,8 +76,23 @@ def _groups(c, rho):
     return np.bincount(inv, np.abs(c)), r, inv
 
 
+def _merge_close(rho, tol):
+    """Treat bounds within a factor 1 + tol of each other as equal (the larger one is used)."""
+    order = np.argsort(rho)[::-1]
+    out, top = rho.copy(), None
+    for i in order:
+        if top is None or rho[i] * (1 + tol) < top:
+            top = rho[i]
+        out[i] = top
+    return out
+
+
 def _solve_levels(cg, r, shots, z):
-    """max cg.lam subject to sum of squared envelope <= z^2. Returns a feasible lam (rescaled)."""
+    """max cg.lam subject to sum of squared envelope <= z^2. Returns a feasible lam (rescaled).
+
+    Any feasible lam gives a true lower bound on every plan, so an imperfect search can only
+    make the reported gap look larger, never smaller.
+    """
     if shots == 2**53 and (r == 0).any():
         raise ValueError("a setting that never drifts needs a finite number of shots")
     scale = max((3 * r.max() * z * z) ** (1 / 3), z / np.sqrt(shots))
@@ -91,8 +106,16 @@ def _solve_levels(cg, r, shots, z):
             hi *= 2
         return lam * brentq(f, 0, hi, xtol=1e-14, rtol=1e-13)
 
-    best = feasible(start)
-    for first in (best, feasible(np.full(len(r), scale)), feasible(scale * (r + r.max()) / (2 * r.max()) if r.max() else start)):
+    starts = [feasible(start), feasible(np.full(len(r), scale))]
+    if r.max() > 0:
+        starts.append(feasible(scale * (r + r.max()) / (2 * r.max())))
+    for tol in (1e-6, 1e-3):                                # nearly equal lines: start from the merged problem
+        near = _merge_close(r, tol)
+        if len(np.unique(near)) < len(np.unique(r)):
+            cm, rm, inv = _groups(cg, near)
+            starts.append(feasible(_solve_levels(cm, rm, shots, z)[inv]))
+    best = max(starts, key=lambda lam: cg @ lam)
+    for first in starts:
         u = np.max(first)
         res = minimize(lambda x: -(cg @ x), first / u, jac=lambda x: -cg, method="SLSQP",
                        constraints={"type": "ineq",
@@ -250,6 +273,24 @@ def plan(c, rho, shots, delta=0.05):
     if shots < len(c):
         raise ValueError("need at least one shot per setting")
     z = z_hoeffding(delta)
+    cg, r, _ = _groups(c, rho)
+    low = float(cg @ _solve_levels(cg, r, shots, z))
+    best = (np.inf, None, None)
+    for tol in (0, 1e-6, 1e-4, 1e-2):                       # merging nearly equal bounds changes only the order
+        s = _order(c, _merge_close(rho, tol), shots, z)
+        v, h = best_weights(s, c, rho, z)                   # weights and half-width use the true bounds
+        if h < best[0]:
+            best = (h, s, v)
+        if best[0] <= low * (1 + 1e-4):
+            break
+    h, s, v = best
+    used = np.flatnonzero(v)[-1] + 1
+    s, v = s[:used], v[:used]
+    return Plan(s[::-1].copy(), v[::-1].copy(), rho, delta, h, low)
+
+
+def _order(c, rho, shots, z):
+    """Setting at each age, read off the envelope."""
     cg, r, inv = _groups(c, rho)
     lam = _solve_levels(cg, r, shots, z)
     s = np.empty(0, int)
@@ -261,10 +302,7 @@ def plan(c, rho, shots, delta=0.05):
     missing = [i for i in range(len(c)) if i not in s]      # only for very small plans
     for k, i in enumerate(missing):
         s[len(s) - 1 - k] = i
-    v, h = best_weights(s, c, rho, z)
-    used = np.flatnonzero(v)[-1] + 1
-    s, v = s[:used], v[:used]
-    return Plan(s[::-1].copy(), v[::-1].copy(), rho, delta, h, float(cg @ lam))
+    return s
 
 
 def mixed_order(shares, shots):
