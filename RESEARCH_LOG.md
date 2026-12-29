@@ -20,3 +20,6 @@ Newest last. Failures stay here.
 ## What did not turn out as hoped
 - "The order matters" passed its mark (14% median, mark 10%) only for the problems it was registered for, where drift speeds differ up to 100 times. With a spread of 10 the median gain is 9.6%, and with a spread of 3 it is 4.9%. Against a good mixed plan, the order is a modest gain.
 - The intervals are cautious. Coverage was 99.6% or more where 95% was asked.
+
+## 29 December 2026: real data
+- Found public, time-ordered data from a real trapped-ion processor (Proctor and others, 2020): 14 circuits repeated 6,000 times over about 8 hours. Not downloaded or used yet.

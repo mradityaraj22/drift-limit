@@ -16,7 +16,7 @@
  },
  "smallest_gain_over_mixed": 0.003788509069030166,
  "largest_gain_over_mixed": 0.14573999004888538,
- "shots_saved_vs_mixed_median": 0.26174211362461,
+ "slower_drift_mixed_would_need_median": 0.26174211362461,
  "largest_error_of_mixed_formula": 0.00012518651054327368,
  "largest_mixed_over_plan_vs_cube_root_k": 0.8819831827201196,
  "rows": [

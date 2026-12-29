@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "The Drift Limit: How accurately can a changing quantum computer be measured, however many shots are taken?"
+type: software
+authors:
+  - family-names: Raj
+    given-names: Aditya
+version: 0.1.0
+date-released: 2026-12-29
+license: MIT
+repository-code: "https://github.com/mradityaraj22/drift-limit"

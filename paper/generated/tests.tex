@@ -1,0 +1,12 @@
+\begin{tabular}{@{}lllll@{}}\toprule
+ & Test & Pass mark & Result &  \\\midrule
+A & Every order tried, small cases & none beats the optimum & none of 40 did & pass \\
+B & Independent convex solver & within 0.01\% & within $4\times10^{-8}$ & pass \\
+C & Whole-shot plan against the optimum & within 1\% & within $8\times10^{-7}$ & pass \\
+D & Coverage, drift inside the bounds & at least 95\% & lowest 99.6\% & pass \\
+E & Best test between the two devices & errs over 5\% & errs 9.8\% or more & pass \\
+F & Plan divided by limit & at most 1.65 & at most 1.644 & pass \\
+G & Simulated device & coverage 95\%, gap 1\% & both met, after a fix & pass \\
+H & Gain over best mixed plan, spread 100 & median 10\% & median 14.3\% & pass \\
+\bottomrule
+\end{tabular}

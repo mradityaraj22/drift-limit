@@ -75,7 +75,7 @@ def many_problems(spread, count, seed):
             "largest_plan_over_limit": (a["plan"] / a["limit"]).max(),
             "gain_over_mixed": q(gain), "gain_over_equal_window": q(gain_w),
             "smallest_gain_over_mixed": gain.min(), "largest_gain_over_mixed": gain.max(),
-            "shots_saved_vs_mixed_median": np.median(1 - (a["plan"] / a["mixed"]) ** 3),
+            "slower_drift_mixed_would_need_median": np.median(1 - (a["plan"] / a["mixed"]) ** 3),
             "largest_error_of_mixed_formula": np.abs(a["mixed"] / a["mixed_formula"] - 1).max(),
             "largest_mixed_over_plan_vs_cube_root_k": (a["mixed"] / a["floor"] / np.cbrt(a["k"])).max(),
             "rows": rows}
