@@ -1,0 +1,620 @@
+{
+ "runs": 60,
+ "M": {
+  "True": 52,
+  "False": 1,
+  "None": 7
+ },
+ "N": {
+  "True": 41,
+  "False": 2,
+  "None": 17
+ },
+ "O": {
+  "True": 53,
+  "False": 7,
+  "None": 0
+ },
+ "rows": [
+  {
+   "drifting": 3,
+   "coverage": 0.9817073170731707,
+   "usual_coverage": 0.2073170731707317,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.11250544681288399,
+   "rms_all": 0.5167033922131417
+  },
+  {
+   "drifting": 4,
+   "coverage": 0.993103448275862,
+   "usual_coverage": 0.639080459770115,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.11697425556554855,
+   "rms_all": 0.28925588847778483
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9633333333333334,
+   "usual_coverage": 0.5066666666666667,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.10963878021592068,
+   "rms_all": 0.303144759206917
+  },
+  {
+   "drifting": 1,
+   "coverage": 0.963302752293578,
+   "usual_coverage": 0.5779816513761468,
+   "M": true,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9907120743034056,
+   "usual_coverage": 0.3746130030959752,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.1124193053295224,
+   "rms_all": 0.4091713761348227
+  },
+  {
+   "drifting": 4,
+   "coverage": 0.9803921568627451,
+   "usual_coverage": 0.6397058823529411,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.10558873717846973,
+   "rms_all": 0.22319339006394723
+  },
+  {
+   "drifting": 2,
+   "coverage": 0.9251336898395722,
+   "usual_coverage": 0.7647058823529411,
+   "M": true,
+   "N": false,
+   "O": true,
+   "rms_plan": 0.14891899376530324,
+   "rms_all": 0.19552346392767284
+  },
+  {
+   "drifting": 1,
+   "coverage": 0.981651376146789,
+   "usual_coverage": 0.6055045871559633,
+   "M": true,
+   "N": null,
+   "O": false,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9587301587301588,
+   "usual_coverage": 0.4222222222222222,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.12488077094063822,
+   "rms_all": 0.34690783637869527
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9764309764309764,
+   "usual_coverage": 0.898989898989899,
+   "M": true,
+   "N": false,
+   "O": true,
+   "rms_plan": 0.10435241997993606,
+   "rms_all": 0.13362043100711316
+  },
+  {
+   "drifting": 0,
+   "coverage": NaN,
+   "usual_coverage": NaN,
+   "M": null,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 4,
+   "coverage": 0.9619565217391305,
+   "usual_coverage": 0.4483695652173913,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.1072852067927015,
+   "rms_all": 0.342721471279253
+  },
+  {
+   "drifting": 1,
+   "coverage": 0.9320388349514563,
+   "usual_coverage": 0.7864077669902912,
+   "M": true,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 0,
+   "coverage": NaN,
+   "usual_coverage": NaN,
+   "M": null,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 4,
+   "coverage": 0.9699074074074074,
+   "usual_coverage": 0.7013888888888888,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.12112422008800615,
+   "rms_all": 0.21012935677857097
+  },
+  {
+   "drifting": 1,
+   "coverage": 0.9611650485436893,
+   "usual_coverage": 0.32038834951456313,
+   "M": true,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 0,
+   "coverage": NaN,
+   "usual_coverage": NaN,
+   "M": null,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9705882352941176,
+   "usual_coverage": 0.7830882352941176,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.08787681740780956,
+   "rms_all": 0.1799785553226419
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9615384615384616,
+   "usual_coverage": 0.28525641025641024,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.121864587266515,
+   "rms_all": 0.5192800364303547
+  },
+  {
+   "drifting": 5,
+   "coverage": 0.9728682170542635,
+   "usual_coverage": 0.6143410852713178,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.10475142851829514,
+   "rms_all": 0.3104397256851724
+  },
+  {
+   "drifting": 0,
+   "coverage": NaN,
+   "usual_coverage": NaN,
+   "M": null,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 1,
+   "coverage": 0.9368421052631579,
+   "usual_coverage": 0.7789473684210526,
+   "M": true,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 4,
+   "coverage": 0.9932584269662922,
+   "usual_coverage": 0.4247191011235955,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.11728091088484913,
+   "rms_all": 0.41485850214607933
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9776119402985075,
+   "usual_coverage": 0.6865671641791045,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.10802129466620213,
+   "rms_all": 0.2426774617899448
+  },
+  {
+   "drifting": 4,
+   "coverage": 0.9439024390243902,
+   "usual_coverage": 0.37073170731707317,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.10598224991568897,
+   "rms_all": 0.381836484203411
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9832775919732442,
+   "usual_coverage": 0.45819397993311034,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.09128605051367851,
+   "rms_all": 0.32895017946864724
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9503311258278145,
+   "usual_coverage": 0.6754966887417219,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.12858157641848164,
+   "rms_all": 0.24810360451924066
+  },
+  {
+   "drifting": 1,
+   "coverage": 0.9285714285714286,
+   "usual_coverage": 0.6428571428571429,
+   "M": true,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 4,
+   "coverage": 0.9817351598173516,
+   "usual_coverage": 0.545662100456621,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.10556824487552445,
+   "rms_all": 0.3331510909940641
+  },
+  {
+   "drifting": 2,
+   "coverage": 0.9542857142857143,
+   "usual_coverage": 0.06285714285714286,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.13721875150543397,
+   "rms_all": 0.5280877272213508
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9810126582278481,
+   "usual_coverage": 0.5727848101265823,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.11377199180199714,
+   "rms_all": 0.3281481841139586
+  },
+  {
+   "drifting": 0,
+   "coverage": NaN,
+   "usual_coverage": NaN,
+   "M": null,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 2,
+   "coverage": 0.9808612440191388,
+   "usual_coverage": 0.5358851674641149,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.11792780441461849,
+   "rms_all": 0.3202902466923963
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9574468085106383,
+   "usual_coverage": 0.6352583586626139,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.14763422267375953,
+   "rms_all": 0.3414386986882752
+  },
+  {
+   "drifting": 2,
+   "coverage": 0.9371428571428572,
+   "usual_coverage": 0.12,
+   "M": true,
+   "N": true,
+   "O": false,
+   "rms_plan": 0.1405400522532554,
+   "rms_all": 0.503394812700201
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9646643109540636,
+   "usual_coverage": 0.3392226148409894,
+   "M": true,
+   "N": true,
+   "O": false,
+   "rms_plan": 0.11276123631243998,
+   "rms_all": 0.3500342009223711
+  },
+  {
+   "drifting": 2,
+   "coverage": 0.9685863874345549,
+   "usual_coverage": 0.10471204188481675,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.11518155011044975,
+   "rms_all": 0.4947711452439309
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9881305637982196,
+   "usual_coverage": 0.7210682492581603,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.13742509054015947,
+   "rms_all": 0.20479547521058325
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9727272727272728,
+   "usual_coverage": 0.6757575757575758,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.1281651106236591,
+   "rms_all": 0.2862158923210456
+  },
+  {
+   "drifting": 2,
+   "coverage": 0.9952830188679245,
+   "usual_coverage": 0.05660377358490566,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.12233386413590543,
+   "rms_all": 0.682278791295102
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.948220064724919,
+   "usual_coverage": 0.6666666666666666,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.11887134914053436,
+   "rms_all": 0.24121237281181615
+  },
+  {
+   "drifting": 1,
+   "coverage": 0.9900990099009901,
+   "usual_coverage": 0.19801980198019803,
+   "M": true,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9874213836477987,
+   "usual_coverage": 0.60062893081761,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.11281412880794621,
+   "rms_all": 0.2563493779940853
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9635761589403974,
+   "usual_coverage": 0.47019867549668876,
+   "M": true,
+   "N": true,
+   "O": false,
+   "rms_plan": 0.11942916147681551,
+   "rms_all": 0.4351909053537369
+  },
+  {
+   "drifting": 4,
+   "coverage": 0.9679012345679012,
+   "usual_coverage": 0.6370370370370371,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.10445414310912877,
+   "rms_all": 0.22057459037467272
+  },
+  {
+   "drifting": 1,
+   "coverage": 1.0,
+   "usual_coverage": 0.16363636363636364,
+   "M": true,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 2,
+   "coverage": 0.9530516431924883,
+   "usual_coverage": 0.7605633802816901,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.13344450381707543,
+   "rms_all": 0.19444905720229405
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9323843416370107,
+   "usual_coverage": 0.40213523131672596,
+   "M": true,
+   "N": true,
+   "O": false,
+   "rms_plan": 0.1377976696089061,
+   "rms_all": 0.3763822907253546
+  },
+  {
+   "drifting": 0,
+   "coverage": NaN,
+   "usual_coverage": NaN,
+   "M": null,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 0,
+   "coverage": NaN,
+   "usual_coverage": NaN,
+   "M": null,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 4,
+   "coverage": 0.9906759906759907,
+   "usual_coverage": 0.5058275058275058,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.09387655739428998,
+   "rms_all": 0.2841992799373419
+  },
+  {
+   "drifting": 4,
+   "coverage": 0.9742268041237113,
+   "usual_coverage": 0.6288659793814433,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.09421892715251685,
+   "rms_all": 0.26703907943028704
+  },
+  {
+   "drifting": 2,
+   "coverage": 0.9385474860335196,
+   "usual_coverage": 0.3240223463687151,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.11231071324468261,
+   "rms_all": 0.4125409898867836
+  },
+  {
+   "drifting": 3,
+   "coverage": 0.9833887043189369,
+   "usual_coverage": 0.574750830564784,
+   "M": true,
+   "N": true,
+   "O": false,
+   "rms_plan": 0.11717389686119517,
+   "rms_all": 0.29242131068907706
+  },
+  {
+   "drifting": 2,
+   "coverage": 0.9611650485436893,
+   "usual_coverage": 0.4854368932038835,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.12767807631908026,
+   "rms_all": 0.3063634142553577
+  },
+  {
+   "drifting": 1,
+   "coverage": 0.9285714285714286,
+   "usual_coverage": 0.4642857142857143,
+   "M": true,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  },
+  {
+   "drifting": 4,
+   "coverage": 0.9818181818181818,
+   "usual_coverage": 0.4954545454545455,
+   "M": true,
+   "N": true,
+   "O": false,
+   "rms_plan": 0.10900571154357779,
+   "rms_all": 0.332866004545267
+  },
+  {
+   "drifting": 4,
+   "coverage": 0.976303317535545,
+   "usual_coverage": 0.8080568720379147,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.09431806324765203,
+   "rms_all": 0.1653058139435199
+  },
+  {
+   "drifting": 4,
+   "coverage": 0.981859410430839,
+   "usual_coverage": 0.2108843537414966,
+   "M": true,
+   "N": true,
+   "O": true,
+   "rms_plan": 0.11699418821374998,
+   "rms_all": 0.5159524305341977
+  },
+  {
+   "drifting": 1,
+   "coverage": 0.8863636363636364,
+   "usual_coverage": 0.5681818181818182,
+   "M": false,
+   "N": null,
+   "O": true,
+   "rms_plan": NaN,
+   "rms_all": NaN
+  }
+ ]
+}

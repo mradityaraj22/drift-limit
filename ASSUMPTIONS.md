@@ -57,3 +57,23 @@ The check found that the limit could be proved in a stronger form, and that a sh
 - **I:** 5 random problems, drift bounds from 1e-5 to 1e-4, 200,000 repeats. **J:** 6 random problems, drift bounds from 2e-6 to 5e-5, 4,000 repeats, the five kinds of drift of D. **K:** the problems of C.
 - Seen before this was written: the ratio of K for four trial problems (1.002 for the three with slow drift).
 - The sharp interval needs independent shots and many of them. The safe interval needs neither.
+
+## Real hardware: rules written before the outcomes were opened
+**Data.** Proctor and others (2020), https://doi.org/10.5281/zenodo.4033077: 14 Ramsey circuits of length 1, 2, 4, ... 8192 on one trapped-ion qubit, each run once per round, 6,000 rounds in about 8 hours. Outcomes are counted as +1 and -1. One round is one shot of time. Every circuit has an outcome in every round, so any order can be replayed: the plan names one circuit per round and only that outcome is used.
+
+**Drift bounds.** From the first 3,000 rounds only. I compare neighbouring block averages for blocks of 100, 200, 300, 500 and 1,000 rounds. A change is clear if it is over 4 standard errors. The bound of a circuit is its fastest clear change per round. If there is none, it is the slowest change this look could have shown (0.00018 per round).
+
+**Check.** The true value is unknown, so I compare each report in the last 3,000 rounds with the average of the next 50 rounds. The allowed difference comes from the sharp interval, with the drift and the noise of those 50 rounds added, at 95%. Reports are made every 25 rounds and use only rounds from the second half.
+
+| Test | Passes if |
+| --- | --- |
+| M. Real coverage | over all circuits with clear drift, taken one at a time, at least 90% of the reports are within the allowed difference. This is below 95% because the reports overlap in time |
+| N. "More shots make it worse on a real machine" | for the average of all circuits with clear drift, using every round since the start has a larger mean squared error than the plan, and the 2.5% point of the difference is above zero (whole blocks of 500 rounds resampled) |
+| O. The bound from the past holds later | in the second half no circuit shows a change that is faster than its bound by over 4 standard errors |
+
+- If fewer than two circuits drift clearly, N cannot be tested, and I say so.
+- **Control for M:** the usual 95% interval from averaging every round goes through the same check. It should fail.
+- Also reported, without a mark: the sum over all 14 circuits, and the best mixed plan.
+- **Tried first on 60 invented runs** (`results/hardware_dry.json`). M passed in 52 of the 53 runs with clear drift, and the control in none. N passed in 41 of 43. O failed in 7 of 60, so it can fail here too. After the first try I replaced a weaker mark for M (about 84%) by 90%, and added the control.
+- **Seen before writing this:** the published paper, the list of files, the README, the layout of the data file with the outcomes hidden, and the first cells of the authors' notebook. These cells list the drift frequencies that the authors found, so I knew that the drift is slow. I have not seen any outcome.
+- One change of the model: a round takes about 4.9 seconds, so "per shot" means "per round" here.
