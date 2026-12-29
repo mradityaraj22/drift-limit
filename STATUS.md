@@ -11,7 +11,7 @@
 
 ## Not done
 - Another kind of machine, such as superconducting qubits, and a run planned in advance on a real processor.
-- Intervals that are shorter on calm machines.
+- Intervals that are shorter when little drifts, and a rule for the block length of the calibration.
 - A shorter interval that uses the variance of the outcomes.
 - A limit for methods that choose when to report.
 - An outside expert to read the proofs.

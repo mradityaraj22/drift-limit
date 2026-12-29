@@ -11,9 +11,9 @@ A quantum computer is read by repeating a measurement and averaging. While that 
 
 - **There is a limit that more shots cannot beat.** I prove it for every method that measures one setting per shot, even one that decides as it goes.
 - **To be twice as accurate, the machine must be eight times steadier.** In this model the limit grows with the cube root of the drift speed.
-- **A simple plan almost reaches it.** Measure what drifts slowly first and what drifts fast last, trust recent shots more, ignore the oldest. For slow drift, and with more independent shots than the plan needs, its 95% interval is within 0.2% of the limit, for any number of settings.
-- **On a drifting real qubit it kept its promise.** I replayed it on eight hours of published data from a trapped-ion qubit, with the rules fixed before I opened the outcomes. 98.4% of its reports agreed, within the allowed difference, with what the qubit did next. For ordinary averaging it was 28.7%, or 39.6% with the same allowance.
-- **On a calm machine, simply average.** Two more real runs show the price of a guarantee: the intervals are wide, and simple averaging had less than half the typical error of my plan.
+- **A simple plan almost reaches it.** Measure what drifts slowly first and what drifts fast last, trust recent shots more, ignore the oldest. For slow drift, and with more independent shots than the plan needs, its 95% interval is within 0.2% of the limit, for any fixed number of settings if the drift is slow enough.
+- **On a drifting real qubit its reports held up.** I replayed it on eight hours of published data from a trapped-ion qubit, with the rules fixed before I opened the outcomes. 98.4% of its reports agreed, within the allowed difference, with what the qubit did next. For ordinary averaging it was 28.7%, or 39.6% with the same allowance.
+- **When little drifts, simply average.** Two more real runs, with less drift, show the price of a guarantee: the intervals are wide, and simple averaging had less than half the typical error of my plan.
 - **The drift speed can be measured first,** with a stated confidence, if the calibration shows the drift at its top speed. In simulation this makes the interval 27% longer than knowing the speed.
 
 ![Real data: the qubit drifts, and averaging more rounds makes the answer worse](docs/hardware.png)
@@ -41,6 +41,7 @@ The pass marks were committed before the experiments, in [ASSUMPTIONS.md](ASSUMP
 | Two more real runs, bounds measured with 99% confidence | 99.8% and 97.5% agree (mark 90%), but **a weak test**: the allowed differences are 0.46 to 0.59 on a scale from -1 to 1 |
 | Typical error on these two runs | **simple averaging wins**: 0.05 and 0.04, my plan 0.12 and 0.13 |
 | Six rival methods on the drifting run | my plan 0.12. A straight-line trend is better (0.09), averaging everything much worse (0.39). A Kalman filter's intervals agree only 82.8% of the time |
+| Other block lengths for measuring the bounds, tried after the test | **the result depends on them**: agreement stays above 90%, my plan's error on the two runs falls to 0.07 to 0.10 with longer blocks, and averaging is still best there |
 | Time lost at each change of setting | gain over taking the settings in turn grows from 10% (none lost) to 17% (1,000 shots lost) |
 | 6 to 10 shots | a search gets within 0.02% of the best order. The normal plan can be 15% worse |
 | Drift twice as fast as assumed | **the promise breaks**: 91% instead of 95%, and almost 0% at five times |
@@ -67,7 +68,7 @@ Needs [uv](https://docs.astral.sh/uv/), and LaTeX with `latexmk` for the PDF.
 uv sync
 uv run python scripts/reproduce.py
 ```
-It runs every test, repeats every experiment, rebuilds every number, figure and the paper, and compares the results with those stored here. Allow about 15 minutes.
+It runs every test, repeats every experiment, rebuilds every number, figure and the paper, and compares the results with those stored here. Allow about 20 minutes.
 
 ## Where things are
 | Path | What |

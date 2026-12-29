@@ -120,9 +120,26 @@ def main():
         **{f"IdLong{who}{ab}": f"{run['single'][11][key]:.2f}" for ab, run in zip("AB", runs[1:]) for who, key in (("Avg", "rms_everything"), ("Plan", "rms_plan"))},
         "IdKalman": pct(runs[0]["rivals"]["Kalman_agrees"]),
     })
+    blocks = load("idle_blocks")
+    low, high = blocks["bound_without_drift"]
+    bounds = [r["rho"] for run in runs[1:] for r in run["single"]]
+    row150 = next(r for r in blocks["ramsey"] if r["block"] == 150)
+    assert blocks["run_1"][3]["steps_2048"]["extra_squared_error_of_averaging_low"] < 0 and blocks["run_1"][4]["steps_2048"]["extra_squared_error_of_averaging_low"] < 0
+    assert all(r["agree"] >= 0.9 for name in ("ramsey", "run_1", "run_2_stabilised") for r in blocks[name])
+    assert all(r["rms"]["average everything"] <= r["rms"]["plan"] for name in ("run_1", "run_2_stabilised") for r in blocks[name])
+    macros.update({
+        "RealLow": f"{int(100 * min(hw['M']['coverage'], runs[1]['agree'], runs[2]['agree']))}\\%",
+        "NoDriftLow": f"{low:.4f}", "NoDriftHigh": f"{high:.4f}", "NoDriftIn": sum(low <= b <= high for b in bounds), "NoDriftOf": len(bounds),
+        "ShortWindow": f"{row150['rms']['tuned window']:.3f}", "ShortForget": f"{row150['rms']['tuned forgetting']:.3f}",
+    })
+    names = ("ramsey", "run_1", "run_2_stabilised")
+    lines = [f"{blocks['ramsey'][i]['block']} & " + " & ".join(
+        f"{blocks[n][i]['rms']['plan']:.3f} & $\\pm${blocks[n][i]['allowed']:.2f} & {pct(blocks[n][i]['agree'])}" for n in names) for i in range(5)]
+    (gen / "blocks.tex").write_text("\\begin{tabular}{@{}r*{3}{rrr}@{}}\\toprule\n & \\multicolumn{3}{c}{Ramsey} & \\multicolumn{3}{c}{Run 1} & \\multicolumn{3}{c}{Run 2} \\\\\n"
+        "Block & error & allowed & agree & error & allowed & agree & error & allowed & agree \\\\\\midrule\n" + " \\\\\n".join(lines) + " \\\\\\bottomrule\n\\end{tabular}\n")
     r2 = lambda key: [f"{run['rivals']['rms'][key]:.3f}" for run in runs]
     span = lambda run: "$\\pm${:.2f} to {:.2f}".format(*(f(r["allowed"] for r in run["single"]) for f in (min, max)))
-    table = [("", ["Ramsey, drifting", "Run 1, drifting", "Run 2, stabilised"]), None,
+    table = [("", ["Ramsey, drifting", "Run 1, less drift", "Run 2, stabilised"]), None,
              ("Circuits, time steps", [f"{run['circuits']}, {run['slots']:,}".replace(",", "{,}").replace("{,} ", ", ") for run in runs]),
              ("Reports (separate windows)", [f"{run['reports']} ({run['separate_windows']:.0f})" for run in runs]),
              ("Plan agrees, one circuit at a time", [pct(run["agree"]) for run in runs]),

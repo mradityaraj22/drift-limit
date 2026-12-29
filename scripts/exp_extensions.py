@@ -23,7 +23,7 @@ def path(rho, blocks, block, kind):
     if kind == "steady stretch":                          # top speed in two neighbouring blocks, still otherwise
         step = np.zeros(n)
         step[block:3 * block] = rho
-    else:                                                 # "hidden": turns round ten times inside every block
+    else:                                                 # "hidden": up and down ten times inside every block
         step = rho * np.where(np.arange(n) // max(1, block // 20) % 2 == 0, 1, -1)
     m = np.cumsum(step)
     return m - m.mean()

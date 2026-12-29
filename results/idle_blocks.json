@@ -1,0 +1,402 @@
+{
+ "ramsey": [
+  {
+   "block": 100,
+   "agree": 0.9993857493857494,
+   "allowed_single": [
+    0.6380832626484881,
+    0.8138792338713325
+   ],
+   "plan_agrees": 1.0,
+   "allowed": 0.6826132329618498,
+   "slots_used": 48,
+   "reports": 117,
+   "rms": {
+    "plan": 0.14333250826227106,
+    "tuned window": 0.11800781463049448,
+    "tuned forgetting": 0.11485207420479317,
+    "tuned trend": 0.09010944855602546,
+    "adaptive window": 0.18921958670403854,
+    "average everything": 0.3937795186140182,
+    "Kalman filter": 0.1254012869669389
+   },
+   "steps_2048": {
+    "rms_plan": 0.14173627727625693,
+    "rms_everything": 0.8130471926823908,
+    "extra_squared_error_of_averaging_low": 0.2861993745586503
+   }
+  },
+  {
+   "block": 150,
+   "agree": 0.9925742574257426,
+   "allowed_single": [
+    0.4991347583430851,
+    0.7082655610233718
+   ],
+   "plan_agrees": 1.0,
+   "allowed": 0.5082824630924517,
+   "slots_used": 73,
+   "reports": 116,
+   "rms": {
+    "plan": 0.12006641800875227,
+    "tuned window": 0.1190933045629373,
+    "tuned forgetting": 0.11577407415428574,
+    "tuned trend": 0.09005325499017602,
+    "adaptive window": 0.1920359203754574,
+    "average everything": 0.3946545642415416,
+    "Kalman filter": 0.12666213574543067
+   },
+   "steps_2048": {
+    "rms_plan": 0.130665806274699,
+    "rms_everything": 0.8150254169790232,
+    "extra_squared_error_of_averaging_low": 0.2876234386696798
+   }
+  },
+  {
+   "block": 250,
+   "agree": 0.9848675914249685,
+   "allowed_single": [
+    0.39781726274500895,
+    0.5845952360498595
+   ],
+   "plan_agrees": 1.0,
+   "allowed": 0.38108890700410775,
+   "slots_used": 120,
+   "reports": 114,
+   "rms": {
+    "plan": 0.10174596832033504,
+    "tuned window": 0.12246625524798224,
+    "tuned forgetting": 0.11617591039575431,
+    "tuned trend": 0.09070953573191692,
+    "adaptive window": 0.19492951387959515,
+    "average everything": 0.3960613874834078,
+    "Kalman filter": 0.12847371030395344
+   },
+   "steps_2048": {
+    "rms_plan": 0.13505532187940325,
+    "rms_everything": 0.8176927404458235,
+    "extra_squared_error_of_averaging_low": 0.28271432580722217
+   }
+  },
+  {
+   "block": 400,
+   "agree": 0.9722042663219134,
+   "allowed_single": [
+    0.3468138240910801,
+    0.5249756567401633
+   ],
+   "plan_agrees": 1.0,
+   "allowed": 0.31069631630311256,
+   "slots_used": 179,
+   "reports": 111,
+   "rms": {
+    "plan": 0.0910698856021726,
+    "tuned window": 0.12458466487306545,
+    "tuned forgetting": 0.1193546114492223,
+    "tuned trend": 0.0937035569114527,
+    "adaptive window": 0.1953453600986105,
+    "average everything": 0.3970442661711035,
+    "Kalman filter": 0.12994465748873182
+   },
+   "steps_2048": {
+    "rms_plan": 0.13617051875880462,
+    "rms_everything": 0.8192842021179046,
+    "extra_squared_error_of_averaging_low": 0.2814046377046351
+   }
+  },
+  {
+   "block": 600,
+   "agree": 0.9564926372155288,
+   "allowed_single": [
+    0.31972449579031414,
+    0.4545068041788722
+   ],
+   "plan_agrees": 0.9908256880733946,
+   "allowed": 0.2692200008416875,
+   "slots_used": 235,
+   "reports": 109,
+   "rms": {
+    "plan": 0.09955519437139516,
+    "tuned window": 0.1256268372103602,
+    "tuned forgetting": 0.12145822640657046,
+    "tuned trend": 0.09219907417984492,
+    "adaptive window": 0.1955619878738867,
+    "average everything": 0.3978867618434898,
+    "Kalman filter": 0.13319186283110346
+   },
+   "steps_2048": {
+    "rms_plan": 0.1275283308287418,
+    "rms_everything": 0.8208805542163664,
+    "extra_squared_error_of_averaging_low": 0.28174383399147757
+   }
+  }
+ ],
+ "run_1": [
+  {
+   "block": 100,
+   "agree": 1.0,
+   "allowed_single": [
+    0.5624913359746389,
+    0.7320809086178675
+   ],
+   "plan_agrees": 1.0,
+   "allowed": 0.6031049022431613,
+   "slots_used": 58,
+   "reports": 44,
+   "rms": {
+    "plan": 0.17886050864333805,
+    "tuned window": 0.05966161592029106,
+    "tuned forgetting": 0.05557917438232481,
+    "tuned trend": 0.11063890325287598,
+    "adaptive window": 0.06141393862746087,
+    "average everything": 0.046144293035202864,
+    "Kalman filter": 0.0606572309046702
+   },
+   "steps_2048": {
+    "rms_plan": 0.243601304873226,
+    "rms_everything": 0.3605035542766625,
+    "extra_squared_error_of_averaging_low": 0.0295941823100539
+   }
+  },
+  {
+   "block": 150,
+   "agree": 0.9980582524271845,
+   "allowed_single": [
+    0.4645927141010812,
+    0.5863616679372495
+   ],
+   "plan_agrees": 1.0,
+   "allowed": 0.4258874244762235,
+   "slots_used": 88,
+   "reports": 43,
+   "rms": {
+    "plan": 0.12403602367123549,
+    "tuned window": 0.05841907371960895,
+    "tuned forgetting": 0.053308240493618333,
+    "tuned trend": 0.10805201412901312,
+    "adaptive window": 0.06414727012598145,
+    "average everything": 0.04668748413224376,
+    "Kalman filter": 0.060320183368991774
+   },
+   "steps_2048": {
+    "rms_plan": 0.2515200009094884,
+    "rms_everything": 0.362844473902292,
+    "extra_squared_error_of_averaging_low": 0.023071906944263493
+   }
+  },
+  {
+   "block": 250,
+   "agree": 0.9874213836477987,
+   "allowed_single": [
+    0.37276335062577987,
+    0.4316056890654877
+   ],
+   "plan_agrees": 1.0,
+   "allowed": 0.28507985621128157,
+   "slots_used": 162,
+   "reports": 40,
+   "rms": {
+    "plan": 0.085733760229653,
+    "tuned window": 0.055071225680962205,
+    "tuned forgetting": 0.048778255647464644,
+    "tuned trend": 0.10452830585849764,
+    "adaptive window": 0.06175010960509559,
+    "average everything": 0.04306007115095725,
+    "Kalman filter": 0.055956515818475244
+   },
+   "steps_2048": {
+    "rms_plan": 0.25220129705848204,
+    "rms_everything": 0.3714890889583832,
+    "extra_squared_error_of_averaging_low": 0.030495227729769907
+   }
+  },
+  {
+   "block": 400,
+   "agree": 0.9511627906976744,
+   "allowed_single": [
+    0.33606291073842987,
+    0.35367397898529657
+   ],
+   "plan_agrees": 1.0,
+   "allowed": 0.22234582034883957,
+   "slots_used": 252,
+   "reports": 36,
+   "rms": {
+    "plan": 0.07213189815798272,
+    "tuned window": 0.057495326672842045,
+    "tuned forgetting": 0.05069774295075327,
+    "tuned trend": 0.10760966217214993,
+    "adaptive window": 0.06451835340389615,
+    "average everything": 0.044749424812747095,
+    "Kalman filter": 0.0557316581442382
+   },
+   "steps_2048": {
+    "rms_plan": 0.31501343866544995,
+    "rms_everything": 0.3928727453138322,
+    "extra_squared_error_of_averaging_low": -0.013315013814802783
+   }
+  },
+  {
+   "block": 600,
+   "agree": 0.9111747851002865,
+   "allowed_single": [
+    0.31356840900421357,
+    0.33074642795628983
+   ],
+   "plan_agrees": 1.0,
+   "allowed": 0.17694565819553426,
+   "slots_used": 401,
+   "reports": 30,
+   "rms": {
+    "plan": 0.0729262072095442,
+    "tuned window": 0.060693865406912476,
+    "tuned forgetting": 0.05354524504367275,
+    "tuned trend": 0.11353563260875649,
+    "adaptive window": 0.06891711197667831,
+    "average everything": 0.04766518632838443,
+    "Kalman filter": 0.05806743856377976
+   },
+   "steps_2048": {
+    "rms_plan": 0.37303308034726784,
+    "rms_everything": 0.4224233018749939,
+    "extra_squared_error_of_averaging_low": -0.056312366205287026
+   }
+  }
+ ],
+ "run_2_stabilised": [
+  {
+   "block": 100,
+   "agree": 0.9891156462585035,
+   "allowed_single": [
+    0.6299549616910495,
+    0.7396673049791489
+   ],
+   "plan_agrees": 1.0,
+   "allowed": 0.646992258648761,
+   "slots_used": 51,
+   "reports": 49,
+   "rms": {
+    "plan": 0.17760709308665357,
+    "tuned window": 0.03377514180698036,
+    "tuned forgetting": 0.04016709262067682,
+    "tuned trend": 0.07479886743117743,
+    "adaptive window": 0.0379305013259646,
+    "average everything": 0.03647938938092519,
+    "Kalman filter": 0.039672248437150344
+   },
+   "steps_2048": {
+    "rms_plan": 0.3179714464114432,
+    "rms_everything": 0.24701813535395967,
+    "extra_squared_error_of_averaging_low": -0.05562422774223693
+   }
+  },
+  {
+   "block": 150,
+   "agree": 0.9749303621169917,
+   "allowed_single": [
+    0.47341591800269284,
+    0.5711506795517729
+   ],
+   "plan_agrees": 1.0,
+   "allowed": 0.4526833101117088,
+   "slots_used": 82,
+   "reports": 48,
+   "rms": {
+    "plan": 0.1346396553257432,
+    "tuned window": 0.03375459073716246,
+    "tuned forgetting": 0.039713084650022844,
+    "tuned trend": 0.07466915387540528,
+    "adaptive window": 0.03877247332193291,
+    "average everything": 0.0372306065308891,
+    "Kalman filter": 0.0406622279715583
+   },
+   "steps_2048": {
+    "rms_plan": 0.3004621513384891,
+    "rms_everything": 0.23447380090292216,
+    "extra_squared_error_of_averaging_low": -0.04178585622062252
+   }
+  },
+  {
+   "block": 250,
+   "agree": 0.9466666666666667,
+   "allowed_single": [
+    0.37872286378519143,
+    0.4316056890654877
+   ],
+   "plan_agrees": 1.0,
+   "allowed": 0.30044838465368784,
+   "slots_used": 149,
+   "reports": 45,
+   "rms": {
+    "plan": 0.10541998927422054,
+    "tuned window": 0.03498638183036718,
+    "tuned forgetting": 0.042039973373325726,
+    "tuned trend": 0.07553866560000193,
+    "adaptive window": 0.039209428488660825,
+    "average everything": 0.03804356415212234,
+    "Kalman filter": 0.04077993220645313
+   },
+   "steps_2048": {
+    "rms_plan": 0.2582661040712702,
+    "rms_everything": 0.21892475155911098,
+    "extra_squared_error_of_averaging_low": -0.030892190724096984
+   }
+  },
+  {
+   "block": 400,
+   "agree": 0.9433656957928802,
+   "allowed_single": [
+    0.3388097829079594,
+    0.36521291314179094
+   ],
+   "plan_agrees": 0.975609756097561,
+   "allowed": 0.2264214335892828,
+   "slots_used": 238,
+   "reports": 41,
+   "rms": {
+    "plan": 0.09981703314068378,
+    "tuned window": 0.03730031295959149,
+    "tuned forgetting": 0.04497070297099786,
+    "tuned trend": 0.07697944036881049,
+    "adaptive window": 0.04285500839551832,
+    "average everything": 0.04220517736256317,
+    "Kalman filter": 0.04441115726835483
+   },
+   "steps_2048": {
+    "rms_plan": 0.24389607724566162,
+    "rms_everything": 0.22323277873804448,
+    "extra_squared_error_of_averaging_low": -0.016491045891883757
+   }
+  },
+  {
+   "block": 600,
+   "agree": 0.9255725190839694,
+   "allowed_single": [
+    0.3145395932656078,
+    0.34574451898276637
+   ],
+   "plan_agrees": 0.9444444444444444,
+   "allowed": 0.17809643555270604,
+   "slots_used": 382,
+   "reports": 36,
+   "rms": {
+    "plan": 0.08306157097281852,
+    "tuned window": 0.03438454693465125,
+    "tuned forgetting": 0.04261442861525068,
+    "tuned trend": 0.07816128239349138,
+    "adaptive window": 0.041319918297936506,
+    "average everything": 0.041811210184402356,
+    "Kalman filter": 0.04262364161284779
+   },
+   "steps_2048": {
+    "rms_plan": 0.24855749392930762,
+    "rms_everything": 0.24385021732454973,
+    "extra_squared_error_of_averaging_low": -0.007569005600211217
+   }
+  }
+ ],
+ "bound_without_drift": [
+  0.0029584541198919697,
+  0.004380676342114191
+ ]
+}

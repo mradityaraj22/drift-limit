@@ -172,3 +172,17 @@ def test_small_plan_is_a_valid_better_plan():
         q = small_plan(c, rho, 7)
         assert floor(c, rho, 7) - 1e-9 <= q.half_width <= plan(c, rho, 7).half_width + 1e-12
         assert [q.weight[q.setting == i].sum() for i in range(2)] == pytest.approx(list(c))
+
+
+def test_plan_for_very_few_shots_measures_every_setting():
+    """Found by a check of the proofs: this problem once stopped with an error, because the only shot of one
+    setting was given to another."""
+    rng = np.random.default_rng(77)
+    cases = [([0.1, 1, 0.1], [0.01, 0.02, 0.03], 4)]
+    for _ in range(24):                                     # the kind of problem where this happened most
+        k = int(rng.integers(3, 6))
+        cases.append((rng.choice([0.05, 0.3, 1, 3], k), 10.0 ** rng.uniform(-2, -0.5, k), k + int(rng.integers(0, 2))))
+    for c, rho, shots in cases:
+        p = plan(c, rho, shots)
+        assert np.allclose(np.bincount(p.setting, p.weight, len(c)), c)
+        assert len(p.weight) <= shots and p.half_width >= p.floor * (1 - 1e-9)

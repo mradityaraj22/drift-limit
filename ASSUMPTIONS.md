@@ -98,3 +98,5 @@ A reader asked for five things: drift bounds that come with a stated confidence,
 - The Ramsey run is analysed again with the new bounds and the rivals. Its outcomes were seen before, so this has no pass mark.
 - **Seen before writing this:** names of the circuits, times and number of outcomes of both runs, and from the published paper that run 1 drifts and that drift was suppressed in run 2. No outcome of these runs. Trial runs of P, Q and R with other random numbers passed.
 - Run 2 has pauses of up to 2.6 hours. Counting in slots ignores them.
+- **Correction of the wording, after the runs:** in P the hidden drift goes up and down ten times inside every block, so it turns round about twenty times. The program was not changed.
+- **Added after the runs, not tests:** `exp_idle.py blocks` repeats S, T and U with other block lengths and gives the rivals shorter windows.

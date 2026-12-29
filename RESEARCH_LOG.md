@@ -55,3 +55,9 @@ No theorem was false, but several sentences were wrong or too strong, and a clos
 - Found before the data was opened: my first rule for the signs of the idle circuits forgot to subtract the value at zero phase and would have picked the wrong circuits. Printing the table of signs showed it.
 - New papers read or checked for the comparison: Mazzetto and Upfal 2023, Low 1997, Bhardwaj and others 2026, Majumder and others 2020 (details checked with arXiv and Crossref, abstracts read).
 - A separate program (`scripts/recheck_idle.py`), reading the original archive, using none of the project's code and finding the signs in another way, gave the same results for tests S, T and U: 99.8% of 515 and 97.5% of 718 reports.
+- **A second check of the proofs and of the real-data section.** No theorem was wrong. It found:
+  - A bug: `plan()` stopped with an error on some problems with very few shots, because the only shot of one setting was given to another. Fixed, and checked once on 301 random problems. A new test keeps 25 of the kind where the old program stopped. It never gave a wrong answer, and no stored result changed.
+  - Corollary 8 said "whatever K" also for whole-shot plans. That needs K² times the largest drift bound to be small. Corrected.
+  - The block length of 150 steps in S, T and U was not stated in the paper and matters a lot. Other lengths are now shown. With 400 or 600 steps averaging everything is no longer clearly worse for the circuit of test T.
+  - The rivals' shortest window was too long for the Ramsey run. With shorter ones two of them equal my plan there.
+  - "Kept its promise" was too strong for agreement with the next outcomes. The uneven spacing of the steps, the use of all circuits in the first half and the exact claim of Low (1997) were not described correctly. Corrected.

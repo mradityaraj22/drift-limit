@@ -1,6 +1,6 @@
 """Rebuild every result, figure and number and the paper, then compare with the stored results.
 
-Run: uv run python scripts/reproduce.py          (about 15 minutes on a laptop)
+Run: uv run python scripts/reproduce.py          (about 20 minutes on a laptop)
 """
 import json
 import os
@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from common import ROOT
 
-RESULTS = ["optimum_small", "coverage", "coverage_sharp", "best_test_strong", "outside", "best_test", "more_shots", "device", "hardware", "hardware_windows", "hardware_dry", "idle", "idle_dry", "calibration", "dead_time", "small_plans",
+RESULTS = ["optimum_small", "coverage", "coverage_sharp", "best_test_strong", "outside", "best_test", "more_shots", "device", "hardware", "hardware_windows", "hardware_dry", "idle", "idle_dry", "idle_blocks", "calibration", "dead_time", "small_plans",
            "optimum_spread_100", "optimum_spread_10", "optimum_spread_3"]
 ENV = {**os.environ, "OMP_NUM_THREADS": "1", "VECLIB_MAXIMUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
 
@@ -44,7 +44,7 @@ def main():
         jobs = [("exp_optimum.py", "small")] + [("exp_coverage.py", p) for p in ("coverage", "coverage_sharp", "best_test_strong", "outside", "best_test", "more_shots")]
         jobs += [("exp_device.py",), ("exp_hardware.py", "real"), ("exp_idle.py", "real")]
         list(pool.map(lambda j: py(*j), jobs))
-    for script, part in (("exp_hardware.py", "dry"), ("exp_idle.py", "dry"), ("exp_extensions.py", "calibration"),
+    for script, part in (("exp_hardware.py", "dry"), ("exp_idle.py", "dry"), ("exp_idle.py", "blocks"), ("exp_extensions.py", "calibration"),
                          ("exp_extensions.py", "dead_time"), ("exp_extensions.py", "small")):
         py(script, part)
     for spread in (100, 10, 3):

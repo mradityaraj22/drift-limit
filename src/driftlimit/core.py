@@ -379,9 +379,8 @@ def _order(c, rho, shots, z):
         s = np.concatenate([s, members[block]])
     if len(s) < shots:                                      # older shots than these have no use
         s = np.concatenate([s, np.full(min(shots - len(s), len(c)), s[-1])])
-    missing = [i for i in range(len(c)) if i not in s]      # only for very small plans
-    for k, i in enumerate(missing):
-        s[len(s) - 1 - k] = i
+    for i in np.setdiff1d(np.arange(len(c)), s):            # only for very small plans: take the oldest shot
+        s[np.flatnonzero(np.bincount(s)[s] > 1)[-1]] = i    # of a setting that has another one
     return s
 
 
@@ -404,6 +403,7 @@ def drift_bound(outcomes, block, gamma=0.01, spacing=1):
     With probability at least 1 - gamma it is no smaller than the fastest mean change between
     neighbouring blocks. So it covers a drift that shows its top speed for two neighbouring blocks.
     It cannot see a faster change inside a block, or one that starts after the calibration.
+    For K settings together, call it for each one with gamma / K.
     spacing is the time between two of these outcomes, counted in shots.
     """
     x = np.asarray(outcomes, float)
