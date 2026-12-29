@@ -1,0 +1,89 @@
+import itertools
+
+import numpy as np
+import pytest
+
+from driftlimit import best_weights, fixed_plan, floor, limit, plan
+from driftlimit.core import _energy, _runs, z_hoeffding
+
+
+def test_envelope_matches_direct_sum():
+    rng = np.random.default_rng(10)
+    for _ in range(200):
+        k = rng.integers(1, 6)
+        lam, rho, n = rng.uniform(0, 1, k), rng.uniform(0, 0.05, k), int(rng.integers(1, 200))
+        env = np.maximum((lam[:, None] - rho[:, None] * np.arange(n)).max(0), 0)
+        assert _energy(lam, rho, n)[0] == pytest.approx((env**2).sum(), rel=1e-10)
+        covered = sum(b - a for _, a, b in _runs(lam, rho, n))
+        assert covered >= np.count_nonzero(env)
+
+
+def test_one_setting_closed_form():
+    # many shots, slow drift: half-width -> (3 rho z^2)^(1/3)
+    rho = 1e-7
+    assert floor([1], [rho]) == pytest.approx((3 * rho * z_hoeffding(0.05) ** 2) ** (1 / 3), rel=1e-3)
+
+
+def test_no_drift_is_the_usual_interval():
+    c, n = np.array([1.0, 0.5, 0.25]), 7000
+    usual = z_hoeffding(0.05) * c.sum() / np.sqrt(n)        # best split without drift is by |c|
+    assert floor(c, [0, 0, 0], n) == pytest.approx(usual, rel=1e-6)
+    assert plan(c, [0, 0, 0], n).half_width == pytest.approx(usual, rel=1e-5)
+
+
+def test_eight_times_steadier_is_twice_as_accurate():
+    c, rho = [1, 0.4, 0.7], np.array([3e-7, 1e-6, 2e-7])
+    assert floor(c, rho) / floor(c, rho / 8) == pytest.approx(2, rel=1e-2)
+
+
+def test_every_order_small():
+    rng = np.random.default_rng(11)
+    z = z_hoeffding(0.05)
+    for _ in range(6):
+        k, n = int(rng.integers(2, 4)), 6
+        c, rho = rng.uniform(0.2, 1, k), rng.uniform(0, 0.5, k)
+        best = min(best_weights(np.array(s), c, rho, z)[1] for s in itertools.product(range(k), repeat=n))
+        assert floor(c, rho, n) <= best + 1e-6
+
+
+def test_order_and_switches():
+    c, rho = [1, 1, 1], [1e-5, 4e-5, 2e-5]
+    p = plan(c, rho, 100_000)
+    order = [int(p.setting[0])] + [int(b) for a, b in zip(p.setting, p.setting[1:]) if a != b]
+    assert order == [0, 2, 1]                               # slowest first, fastest last
+    assert p.switches == 2 and p.gap < 0.01
+
+
+def test_weights_sum_to_coefficients():
+    c, rho = np.array([1, -0.6, 0.3]), np.array([1e-4, 1e-4, 3e-4])
+    p = plan(c, rho, 5000)
+    assert np.allclose([p.weight[p.setting == i].sum() for i in range(3)], c)
+    assert p.half_width == pytest.approx(p.half_width_if(1))
+
+
+def test_limit_is_below_plan_and_ratio_bounded():
+    for delta in (0.05, 0.01):
+        c, rho = [1, 0.5], [1e-6, 5e-6]
+        lo, hi = limit(c, rho, delta=delta), floor(c, rho, delta=delta)
+        assert lo < hi
+        assert hi / lo == pytest.approx((2 * np.log(2 / delta) / np.log(1 / (4 * delta * (1 - delta)))) ** (1 / 3), rel=5e-3)
+
+
+def test_more_shots_stop_helping():
+    c, rho = [1, 0.5], [1e-4, 3e-4]
+    assert plan(c, rho, 10**5).half_width == pytest.approx(plan(c, rho, 10**6).half_width)
+    assert plan(c, rho, 10**6).weight.size < 10_000
+
+
+def test_any_order_never_beats_floor():
+    rng = np.random.default_rng(12)
+    c, rho = np.array([1, 0.5, 0.8]), np.array([1e-3, 3e-3, 0])
+    for _ in range(50):
+        p = fixed_plan(rng.integers(0, 3, 800), c, rho)
+        assert p.half_width >= p.floor * (1 - 1e-9)
+
+
+@pytest.mark.parametrize("c,rho", [([1, 0], [1, 1]), ([1], [-1]), ([1, 2], [1]), ([np.nan], [1])])
+def test_bad_input(c, rho):
+    with pytest.raises(ValueError):
+        floor(c, rho, 10)

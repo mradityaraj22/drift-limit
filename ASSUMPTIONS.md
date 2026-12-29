@@ -33,3 +33,12 @@ Drift outside the bounds is an extra experiment with no pass mark: it is expecte
 
 ## Seen before this file was written
 Small trial runs showed that ordinary averaging loses the present value under steady drift, and that 25 small cases agree with test A. Those runs shaped the question. The tests above use new code and new random seeds.
+
+## Exact test problems, also fixed before running
+- **A:** 40 random problems, 2 or 3 settings, 6 to 8 shots, |c| from 0.2 to 1, drift bounds from 0 to 0.5. Every possible order is tried.
+- **B:** 40 random problems, 2 to 6 settings, 200 to 2,000 shots.
+- **C, F, H:** 400 random problems, 2 to 8 settings, |c| log-uniform from 0.1 to 1, drift bounds log-uniform from 1e-7 to 1e-5 per shot (a spread of 100). H is also reported for spreads of 3 and 10, because the gain must depend on it.
+- **D:** 6 random problems, 2 to 6 settings, drift bounds from 2e-5 to 5e-4, 4,000 repeats each, five kinds of drift: none, steady in the worst direction, steady in the opposite direction, a wave at full speed, and a random walk at full speed.
+- **E:** 5 random problems, 200,000 repeats. The best test between the two devices of the proof is the likelihood ratio, by the Neyman-Pearson lemma.
+- **G:** the ground state of a 4-qubit XXZ chain (coupling 1, anisotropy 0.6, field 0.4), measured in the X, Y and Z bases. Dephasing changes by at most 2e-6 and readout error by at most 2e-7 per shot and qubit. These speeds are made up: they are not taken from a real machine.
+- **Outside the bounds:** drift 2, 5 and 10 times faster than assumed, and one sudden jump of 0.05, 0.1 or 0.2 at a random moment of the plan.
