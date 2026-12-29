@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+/cache/
+/sources-private/
+.private-patterns
+.DS_Store
+# LaTeX scratch
+paper/build/
