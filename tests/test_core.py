@@ -97,6 +97,23 @@ def test_tied_settings_need_few_switches():
     assert p.switches == 3 and p.gap < 1e-3
 
 
+def test_rounding_loss_is_below_the_bound():
+    rng = np.random.default_rng(14)
+    for _ in range(40):
+        k = int(rng.integers(2, 6))
+        c, rho = rng.uniform(0.2, 1, k), 10 ** rng.uniform(-6, -3, k)
+        p = plan(c, rho, 400_000)
+        assert len(p.weight) < 400_000 - k
+        assert p.half_width <= p.floor + (k - 1) * np.sum(c * rho) + 1e-9
+
+
+def test_sharp_reaches_the_limit_for_small_delta():
+    with pytest.raises(ValueError):
+        plan([1], [1e-5], 1000, delta=0.6, kind="sharp")
+    c, rho, delta = [1, 0.4], [1e-8, 1e-7], 1e-6
+    assert plan(c, rho, 2_000_000, delta=delta, kind="sharp").half_width < 1.001 * limit(c, rho, 2_000_000, delta=delta)
+
+
 def test_more_shots_stop_helping():
     c, rho = [1, 0.5], [1e-4, 3e-4]
     assert plan(c, rho, 10**5).half_width == pytest.approx(plan(c, rho, 10**6).half_width)

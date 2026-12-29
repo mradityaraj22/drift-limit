@@ -14,7 +14,7 @@ def load(name):
 
 
 def sharp_ratio(delta):
-    """Sharp half-width divided by the limit, slow drift (Corollary 7)."""
+    """Sharp half-width divided by the limit, slow drift (Corollary 8)."""
     q = norm.isf(delta)
     return minimize_scalar(lambda z: 2 * sharp_half_width(1, z / 2, delta) / (3 * z ** (1 / 3) * q ** (2 / 3)),
                            bounds=(0.3, 8), method="bounded", options={"xatol": 1e-9})

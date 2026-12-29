@@ -15,7 +15,7 @@ Draw a line for each setting: how much a shot is worth against its age. A fast-d
 I build two imaginary machines. Both obey the drift bound. Their present values are far apart, but they differ only a little and only near the end. Any method sees almost the same data from both. If it guaranteed an interval shorter than the distance allows, it would have to tell them apart more reliably than the data permit. Choosing settings cleverly does not help: the data of any choice can be made from the most telling data by adding random noise.
 
 ## Hard questions
-**Is this new?** The tools are not. If the order is fixed in advance, Juditsky and Nemirovski (2009, Theorem 3.2) already give a near-best estimate and a matching limit. For one setting the cube root is classical. I did not find the case where several settings compete for shots while all of them drift: the best order, and a limit for methods that choose as they go. My search was one day of searching online, not a full review.
+**Is this new?** The tools are not. If the order is fixed in advance, Juditsky and Nemirovski (2009, Theorem 3.2) already give a near-best estimate and a limit within a known factor of it. For one setting the cube root is classical. I did not find the case where several settings compete for shots while all of them drift: the best order, and a limit for methods that choose as they go. My search was one day of searching online, not a full review.
 
 **Hart and Cirstoiu already handle drift. What is different?** Their interval stays valid under drift, but it covers a weighted average over the run. Mine covers the value now. The price is that I must assume a bound on the drift. Theirs needs none.
 
@@ -27,7 +27,7 @@ I build two imaginary machines. Both obey the drift bound. Their present values 
 
 **The order gains only 14%?** Yes, in the median, when the drift speeds are very different, and less otherwise. The main result is the limit, not the gain.
 
-**The safe interval covers 99.6%, not 95%. Isn't it too long?** Yes, by about 40%. It uses Hoeffding's inequality, which holds for any number of shots but is loose. The sharp interval uses the normal distribution, covers about 95% in the worst case, and is within 0.2% of the limit. It needs many independent shots.
+**The safe interval covers 99.6%, not 95%. Isn't it too long?** Yes, by about 40%. It uses Hoeffding's inequality, which holds for any number of shots but is loose. The sharp interval uses the normal distribution, covers about 95% in the worst case, and is within 0.2% of the limit when drift is slow and there are more shots than the plan needs. It needs independent shots. With too few shots for drift to matter, the gap is up to 19%.
 
 **So the problem is solved?** Inside this model, for slow drift and many shots, almost. Outside it, no: other kinds of drift, few shots, joint measurements and choosing the report time are open.
 

@@ -143,14 +143,14 @@ def mixed_floor(c, rho, delta=0.05):
     """Best half-width when settings are mixed evenly through time, slow drift, unlimited shots.
 
     The best shares are proportional to |c| rho^(1/3), and the result is the sum of the
-    half-widths each setting would have if it had the machine to itself (Proposition 4).
+    half-widths each setting would have if it had the machine to itself (Proposition 5).
     """
     c, rho = _check(c, rho)
     return float(np.sum(np.abs(c) * np.cbrt(3 * z_hoeffding(delta) ** 2 * rho)))
 
 
 def limit(c, rho, shots=None, delta=0.05):
-    """A half-width that NO method can promise to beat, adaptive or not (Theorem 5).
+    """No method, adaptive or not, can guarantee a half-width below this one (Theorem 6).
 
     Two machines are built that both obey the drift bounds and differ by twice this value in the
     target. The value is the largest found for which even the best test between them errs more
@@ -329,6 +329,8 @@ def plan(c, rho, shots, delta=0.05, kind="safe"):
     if kind == "safe":
         s, v, h, low = _plan_for(c, rho, shots, z_hoeffding(delta))
     elif kind == "sharp":                                   # z sets the balance of chance and drift
+        if not 0 < delta < 0.5:
+            raise ValueError("a sharp plan needs delta between 0 and 1/2")
         cg, r, _ = _groups(c, rho)
 
         def size(z):                                        # sd and drift error of the shared-shot optimum
@@ -338,7 +340,7 @@ def plan(c, rho, shots, delta=0.05, kind="safe"):
             return sharp_half_width(sd, cg @ lam - z * sd, delta)
 
         # The minimum is flat, so two decimals cost about two millionths and give the same plan on every computer.
-        z = round(minimize_scalar(size, bounds=(0.3, 4), method="bounded", options={"xatol": 1e-3}).x, 2)
+        z = round(minimize_scalar(size, bounds=(0.3, max(4, 2 * norm.isf(delta))), method="bounded", options={"xatol": 1e-3}).x, 2)
         s, v, _, _ = _plan_for(c, rho, shots, z)
         h, low = sharp_half_width(*_parts(s, v, rho), delta), np.nan
     else:

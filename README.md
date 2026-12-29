@@ -11,11 +11,11 @@ A quantum computer is read by repeating a measurement and averaging. While that 
 
 - **There is a limit that more shots cannot beat.** I prove it for every method that measures one setting per shot, even one that decides as it goes.
 - **To be twice as accurate, the machine must be eight times steadier.** In this model the limit grows with the cube root of the drift speed.
-- **A simple plan almost reaches it.** Measure what drifts slowly first and what drifts fast last, trust recent shots more, ignore the oldest. For slow drift and many independent shots its 95% interval is within 0.2% of the limit, for any number of settings.
+- **A simple plan almost reaches it.** Measure what drifts slowly first and what drifts fast last, trust recent shots more, ignore the oldest. For slow drift, and with more independent shots than the plan needs, its 95% interval is within 0.2% of the limit, for any number of settings.
 
 ![Why the fastest-drifting setting goes last](docs/order.png)
 
-The mathematical tools are classical. For an order fixed in advance, a near-best estimate and a matching limit were already known (Juditsky and Nemirovski, 2009). What I add is several settings competing for the same shots: the best order, and a limit that also covers methods that choose as they go. I did not find that in the work I read. That is not proof that nobody has done it.
+The mathematical tools are classical. For an order fixed in advance, a near-best estimate and a limit within a known factor of it were already known (Juditsky and Nemirovski, 2009). What I add is several settings competing for the same shots: the best order, and a limit that also covers methods that choose as they go. I did not find that in the work I read. That is not proof that nobody has done it.
 
 ## What passed and what failed
 The pass marks were committed before the experiments, in [ASSUMPTIONS.md](ASSUMPTIONS.md).

@@ -32,3 +32,8 @@ No theorem was false, but several sentences were wrong or too strong, and a clos
 - **Few shots.** With 6 to 8 shots my rounded plan can be 14% worse than the best order. Now in the paper.
 - The first version of the new code was slow, so I stopped its run on the 800 problems before seeing any result, made it faster, and checked that the numbers agree within 0.00003%.
 - **A fragile test.** After that change one plan had 8,591 shots instead of 8,589. This shifted the random numbers, so test J ran on other random problems than before. It passed both times (lowest coverage 94.38%, then 94.45%). The plan now rounds one internal number, so that small differences between computers no longer do this. Everything was then run again (lowest coverage 94.55%), and the paper uses that last run.
+
+## 29 December 2026: second check of the proofs
+- The new limit, the sharp interval and both ratios held up.
+- **Corrected:** "many shots" was the wrong condition for the 0.2%: there must be more shots than the plan uses, or the gap can be 19%. The sharp interval needs an error rate below 1/2. The earlier result of Juditsky and Nemirovski is within a known factor, not matching. The credit in the first entry above is worded too strongly in that respect.
+- **Closed a gap:** a bound on the loss from rounding shared shots (Corollary 3 in the paper), with a unit test.
