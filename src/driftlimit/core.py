@@ -143,7 +143,7 @@ def mixed_floor(c, rho, delta=0.05):
     """Best half-width when settings are mixed evenly through time, slow drift, unlimited shots.
 
     The best shares are proportional to |c| rho^(1/3), and the result is the sum of the
-    half-widths each setting would have if it had the machine to itself (Proposition 2).
+    half-widths each setting would have if it had the machine to itself (Proposition 4).
     """
     c, rho = _check(c, rho)
     return float(np.sum(np.abs(c) * np.cbrt(3 * z_hoeffding(delta) ** 2 * rho)))
@@ -163,32 +163,33 @@ def limit(c, rho, shots=None, delta=0.05):
     n = _horizon(shots)
     budget = float(np.log(1 / (4 * delta * (1 - delta))))
 
-    def largest(lam, allowed):
-        lo, hi = 0.0, 1.0
-        for _ in range(60):                                 # keep the allowed end
-            mid = (lo + hi) / 2
-            lo, hi = (mid, hi) if allowed(mid * lam) else (lo, mid)
-        return float(cg @ (lo * lam))
+    def largest(lam, spare):
+        """Largest multiple of lam that leaves something to spare: spare(s * lam) > 0."""
+        f = lambda s: spare(s * lam) if (s * lam).max() < 1 else -1.0
+        if f(1.0) > 0:
+            return float(cg @ lam)
+        s = brentq(f, 1e-3, 1.0, xtol=1e-10)
+        while f(s) <= 0:                                    # end on the allowed side
+            s -= 1e-9
+        return float(cg @ (s * lam))
 
     def simple(lam):
         e, count = _heights(lam, r, n)
-        return e.max() < 1 and float(np.sum(-np.log1p(-e * e) * count)) < budget
+        return budget - float(np.sum(-np.log1p(-e * e) * count))
 
     def computed(lam):
-        e, count = _heights(lam, r, n)
-        return e.max() < 1 and error_of_best_test(e, count) > delta
+        return error_of_best_test(*_heights(lam, r, n)) - delta
 
     best = largest(_solve_levels(cg, r, n, np.sqrt(budget)), simple)
     z = norm.ppf(1 - delta)
-    lam = 1.2 * _solve_levels(cg, r, n, z) if z > 0 else None
-    if lam is not None:
-        e, count = _heights(lam, r, n)
-        if e.max() <= 0.2 and count.sum() >= 200:           # smooth enough for the numerical integral
-            best = max(best, largest(lam, computed))
+    lam = 1.2 * _solve_levels(cg, r, n, z)
+    e, count = _heights(lam, r, n)
+    if e.max() <= 0.2 and count.sum() >= 200:               # smooth enough for the numerical integral
+        best = max(best, largest(lam, computed))
     return best
 
 
-def _heights(lam, r, shots, nodes=4000):
+def _heights(lam, r, shots, nodes=500):
     """Height of the envelope at each age, with neighbouring ages grouped when there are many."""
     e, count = [], []
     for i, first, stop in _runs(lam, r, shots):
@@ -328,8 +329,16 @@ def plan(c, rho, shots, delta=0.05, kind="safe"):
     if kind == "safe":
         s, v, h, low = _plan_for(c, rho, shots, z_hoeffding(delta))
     elif kind == "sharp":                                   # z sets the balance of chance and drift
-        size = lambda z: sharp_half_width(*_parts(*_plan_for(c, rho, shots, z)[:2], rho), delta)
-        z = minimize_scalar(size, bounds=(0.3, 4), method="bounded", options={"xatol": 1e-3}).x
+        cg, r, _ = _groups(c, rho)
+
+        def size(z):                                        # sd and drift error of the shared-shot optimum
+            lam = _solve_levels(cg, r, shots, z)
+            total = sum(_sums(lam[i], r[i], first, stop)[0] for i, first, stop in _runs(lam, r, shots))
+            sd = z * cg.sum() / total
+            return sharp_half_width(sd, cg @ lam - z * sd, delta)
+
+        # The minimum is flat, so two decimals cost about two millionths and give the same plan on every computer.
+        z = round(minimize_scalar(size, bounds=(0.3, 4), method="bounded", options={"xatol": 1e-3}).x, 2)
         s, v, _, _ = _plan_for(c, rho, shots, z)
         h, low = sharp_half_width(*_parts(s, v, rho), delta), np.nan
     else:

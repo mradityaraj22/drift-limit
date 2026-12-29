@@ -13,15 +13,18 @@
  ],
  "energy_ideal": -5.625949990572506,
  "density_matrix_check": 3.3306690738754696e-16,
+ "sampler_check": 1.7753662190314714,
+ "sampler_pass": true,
  "half_width": {
-  "plan": 0.3391737500581943,
+  "plan": 0.33917374975180603,
+  "sharp plan": 0.24317742107227655,
   "best mixed": 0.37672093493742376,
   "average everything": 0.04127186590483818
  },
- "limit": 0.2062966722197827,
- "plan_gap": 3.1352984652954774e-09,
+ "limit": 0.24273303944755492,
+ "plan_gap": 2.23196150450633e-09,
  "plan_shots_used": 34450,
- "plan_switches": 6646,
+ "plan_switches": 2,
  "plan_order": [
   "Z",
   "Y",
@@ -32,55 +35,73 @@
    "drift": "steady",
    "method": "plan",
    "coverage": 1.0,
-   "rmse": 0.05022681762847106
+   "rmse": 0.05117909699143327
+  },
+  {
+   "drift": "steady",
+   "method": "sharp plan",
+   "coverage": 1.0,
+   "rmse": 0.05658487968630004
   },
   {
    "drift": "steady",
    "method": "best mixed",
    "coverage": 1.0,
-   "rmse": 0.05698147276190425
+   "rmse": 0.05552449043686453
   },
   {
    "drift": "steady",
    "method": "average everything",
    "coverage": 0.0,
-   "rmse": 1.2286655418323784
+   "rmse": 1.2304475022590375
   },
   {
    "drift": "recovering",
    "method": "plan",
    "coverage": 1.0,
-   "rmse": 0.1040864923674209
+   "rmse": 0.10294910338746041
+  },
+  {
+   "drift": "recovering",
+   "method": "sharp plan",
+   "coverage": 1.0,
+   "rmse": 0.08553670198535038
   },
   {
    "drift": "recovering",
    "method": "best mixed",
    "coverage": 1.0,
-   "rmse": 0.1153179166026339
+   "rmse": 0.11358502092980384
   },
   {
    "drift": "recovering",
    "method": "average everything",
    "coverage": 0.0,
-   "rmse": 2.208554750734576
+   "rmse": 2.2055033755953017
   },
   {
    "drift": "wave",
    "method": "plan",
    "coverage": 1.0,
-   "rmse": 0.05235376337473943
+   "rmse": 0.05214174305047749
+  },
+  {
+   "drift": "wave",
+   "method": "sharp plan",
+   "coverage": 1.0,
+   "rmse": 0.05311240684755081
   },
   {
    "drift": "wave",
    "method": "best mixed",
    "coverage": 1.0,
-   "rmse": 0.06103876125128537
+   "rmse": 0.05632844123715367
   },
   {
    "drift": "wave",
    "method": "average everything",
-   "coverage": 0.196,
-   "rmse": 0.15043318975113654
+   "coverage": 0.202,
+   "rmse": 0.14503151190928124
   }
  ],
  "pass": true

@@ -1,6 +1,6 @@
 """Rebuild every result, figure and number and the paper, then compare with the stored results.
 
-Run: uv run python scripts/reproduce.py          (about 5 minutes on a laptop)
+Run: uv run python scripts/reproduce.py          (about 10 minutes on a laptop)
 """
 import json
 import os

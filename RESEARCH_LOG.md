@@ -23,3 +23,12 @@ Newest last. Failures stay here.
 
 ## 29 December 2026: real data
 - Found public, time-ordered data from a real trapped-ion processor (Proctor and others, 2020): 14 circuits repeated 6,000 times over about 8 hours. Not downloaded or used yet.
+
+## 29 December 2026: a line-by-line check of the proofs
+No theorem was false, but several sentences were wrong or too strong, and a closer earlier result was missing.
+- **The limit could be stronger.** I had bounded the best test with the Cauchy-Schwarz inequality. Computing its error directly raises the limit by 18% for slow drift. A shorter interval based on the normal distribution then almost reaches it. Tests I to L were committed (23132b1) before their runs.
+- **Missing credit.** For an order fixed in advance, Juditsky and Nemirovski (2009, Theorem 3.2) already have a near-best estimate and a matching limit. Now stated in the paper. Drifting bandits with the same drift assumption (Krishnamurthy and Gopalan, 2021) are now cited too.
+- **Wrong or too strong, now corrected:** the ratio to the limit needs enough shots (at 1,000 shots it is worse); a table note said that drift was "no obstacle" where it was; the high coverage comes from Hoeffding's inequality, not from "having to work for every machine"; the solver failure was one very old shot for X, not separate blocks; the limit for the simulated device is for any machine with the same bounds, not for that device.
+- **Few shots.** With 6 to 8 shots my rounded plan can be 14% worse than the best order. Now in the paper.
+- The first version of the new code was slow, so I stopped its run on the 800 problems before seeing any result, made it faster, and checked that the numbers agree within 0.00003%.
+- **A fragile test.** After that change one plan had 8,591 shots instead of 8,589. This shifted the random numbers, so test J ran on other random problems than before. It passed both times (lowest coverage 94.38%, then 94.45%). The plan now rounds one internal number, so that small differences between computers no longer do this. Everything was then run again (lowest coverage 94.55%), and the paper uses that last run.

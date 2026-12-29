@@ -1,0 +1,42 @@
+{
+ "rows": [
+  {
+   "k": 4,
+   "limit": 0.16198039585392002,
+   "shots": 1536,
+   "error_at_97_percent": 0.05666,
+   "error_at_103_percent": 0.043235
+  },
+  {
+   "k": 4,
+   "limit": 0.09341776640651907,
+   "shots": 2785,
+   "error_at_97_percent": 0.058915,
+   "error_at_103_percent": 0.042335
+  },
+  {
+   "k": 2,
+   "limit": 0.033391880484801746,
+   "shots": 2575,
+   "error_at_97_percent": 0.057725,
+   "error_at_103_percent": 0.04343
+  },
+  {
+   "k": 5,
+   "limit": 0.12775607893872776,
+   "shots": 1615,
+   "error_at_97_percent": 0.057895,
+   "error_at_103_percent": 0.042925
+  },
+  {
+   "k": 5,
+   "limit": 0.11235678162809833,
+   "shots": 3130,
+   "error_at_97_percent": 0.058775,
+   "error_at_103_percent": 0.042805
+  }
+ ],
+ "smallest_error_below": 0.05666,
+ "largest_error_above": 0.04343,
+ "pass": true
+}

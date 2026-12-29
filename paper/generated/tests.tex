@@ -3,10 +3,14 @@
 A & Every order tried, small cases & none beats the optimum & none of 40 did & pass \\
 B & Independent convex solver & within 0.01\% & within $4\times10^{-8}$ & pass \\
 C & Whole-shot plan against the optimum & within 1\% & within $8\times10^{-7}$ & pass \\
-D & Coverage, drift inside the bounds & at least 95\% & lowest 99.6\% & pass \\
-E & Best test between the two devices & errs over 5\% & errs 9.8\% or more & pass \\
-F & Plan divided by limit & at most 1.65 & at most 1.644 & pass \\
+D & Coverage of the safe interval & 95\%, less 3 st.\ errors & lowest 99.6\% & pass \\
+E & Best test, at the simpler limit & errs over 5\% & errs 9.8\% or more & pass \\
+F & Safe plan divided by limit, 400{,}000 shots & at most 1.65 & at most 1.397 & pass \\
 G & Simulated device & coverage 95\%, gap 1\% & both met, after a fix & pass \\
 H & Gain over best mixed plan, spread 100 & median 10\% & median 14.3\% & pass \\
+I & Best test at 97\% and 103\% of the limit & over and under 5\% & 5.7\% or more, 4.3\% or less & pass \\
+J & Coverage of the sharp interval & 95\%, less 3 st.\ errors & lowest 94.5\% & pass \\
+K & Sharp plan divided by limit, unused shots left & at most 1.02 & at most 1.0019 & pass \\
+L & Sampler of the simulated device & 4.5 standard errors & 1.8 or less & pass \\
 \bottomrule
 \end{tabular}

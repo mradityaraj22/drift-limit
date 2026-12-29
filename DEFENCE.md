@@ -12,22 +12,24 @@ Two errors fight. With `n` recent shots, the chance error is about `1/sqrt(n)`. 
 Draw a line for each setting: how much a shot is worth against its age. A fast-drifting setting has a steep line. Always measure the setting whose line is highest. Two straight lines cross only once, so each setting gets one block, and the steepest line is on top only at the end.
 
 ## How can you prove that nobody can do better?
-I build two imaginary machines. Both obey the drift bound. Their present values are far apart, but they differ only a little and only near the end. Any method sees almost the same data from both. If it promised an interval shorter than the distance allows, it would have to tell them apart more reliably than the data permit.
+I build two imaginary machines. Both obey the drift bound. Their present values are far apart, but they differ only a little and only near the end. Any method sees almost the same data from both. If it guaranteed an interval shorter than the distance allows, it would have to tell them apart more reliably than the data permit. Choosing settings cleverly does not help: the data of any choice can be made from the most telling data by adding random noise.
 
 ## Hard questions
-**Is this new?** The tools are not: Hoeffding 1963, Donoho 1994, Sacks and Ylvisaker 1978. I did not find this problem, with several settings competing for shots while all of them drift, nor its order or limit. My search was one day of searching online, not a full review.
+**Is this new?** The tools are not. If the order is fixed in advance, Juditsky and Nemirovski (2009, Theorem 3.2) already give a near-best estimate and a matching limit. For one setting the cube root is classical. I did not find the case where several settings compete for shots while all of them drift: the best order, and a limit for methods that choose as they go. My search was one day of searching online, not a full review.
 
 **Hart and Cirstoiu already handle drift. What is different?** Their interval stays valid under drift, but it covers a weighted average over the run. Mine covers the value now. The price is that I must assume a bound on the drift. Theirs needs none.
 
 **Where does the drift bound come from?** From outside: calibration history or a separate drift study. If it is wrong, the promise is gone. I show this: 91% at twice the bound, near 0% at five times.
 
-**Real drift jumps. Is your model realistic?** Not for jumps. A jump of 0.1 or 0.2 breaks the promise (84 to 87%). A steady bound is a model, not a fact.
+**Real drift jumps. Is your model realistic?** Not for jumps. A jump of 0.1 or 0.2 at a random moment leaves 84 to 87%, and a jump of 0.2 just before the report leaves 0%. A steady bound is a model, not a fact.
 
 **Did you use a quantum computer?** No. This is mathematics and simulation.
 
 **The order gains only 14%?** Yes, in the median, when the drift speeds are very different, and less otherwise. The main result is the limit, not the gain.
 
-**Your coverage is 99.6%, not 95%. Isn't the interval too long?** For one given machine, yes. It must work for the worst machine. It is at most 1.644 times the limit, and part of that factor may be the proof of the limit, not the plan.
+**The safe interval covers 99.6%, not 95%. Isn't it too long?** Yes, by about 40%. It uses Hoeffding's inequality, which holds for any number of shots but is loose. The sharp interval uses the normal distribution, covers about 95% in the worst case, and is within 0.2% of the limit. It needs many independent shots.
+
+**So the problem is solved?** Inside this model, for slow drift and many shots, almost. Outside it, no: other kinds of drift, few shots, joint measurements and choosing the report time are open.
 
 **Is this artificial intelligence or a quantum advantage?** Neither. It is statistics for quantum experiments.
 

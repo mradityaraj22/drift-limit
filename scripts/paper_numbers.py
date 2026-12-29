@@ -3,12 +3,26 @@ import json
 
 import numpy as np
 from common import ROOT
+from scipy.optimize import minimize_scalar
+from scipy.stats import norm
 
-from driftlimit.core import z_hoeffding
+from driftlimit.core import sharp_half_width, z_hoeffding
 
 
 def load(name):
     return json.loads((ROOT / "results" / f"{name}.json").read_text())
+
+
+def sharp_ratio(delta):
+    """Sharp half-width divided by the limit, slow drift (Corollary 7)."""
+    q = norm.isf(delta)
+    return minimize_scalar(lambda z: 2 * sharp_half_width(1, z / 2, delta) / (3 * z ** (1 / 3) * q ** (2 / 3)),
+                           bounds=(0.3, 8), method="bounded", options={"xatol": 1e-9})
+
+
+def tex(x, d=1):
+    a, b = f"{x:.{d}e}".split("e")
+    return rf"{a}\times10^{{{int(b)}}}"
 
 
 def main():
@@ -18,14 +32,19 @@ def main():
     spread = {s: load(f"optimum_spread_{s}") for s in (3, 10, 100)}
     A, B = small["A_every_order"], small["B_other_solver"]
     delta, z = 0.05, z_hoeffding(0.05)
-    zl2 = np.log(1 / (4 * delta * (1 - delta)))
+    q2 = norm.isf(delta) ** 2
+    near = sharp_ratio(delta)
+    sharp_const = near.fun * (3 * q2) ** (1 / 3)
+    strong, covs = load("best_test_strong"), load("coverage_sharp")
     pct = lambda x, d=1: f"{100 * x:.{d}f}\\%"
     rows = {(r["drift"], r["method"]): r for r in dev["rows"]}
     m = {r["shots"]: r for r in more["rows"]}
     worst_gap = max(d["largest_gap"] for d in spread.values())
     macros = {
-        "PlanConst": f"{(3 * z * z) ** (1 / 3):.2f}", "LimitConst": f"{(3 * zl2) ** (1 / 3):.2f}",
-        "Ratio": f"{(z * z / zl2) ** (1 / 3):.3f}", "RatioLow": f"{2 ** (1 / 3):.2f}",
+        "PlanConst": f"{(3 * z * z) ** (1 / 3):.2f}", "LimitConst": f"{(3 * q2) ** (1 / 3):.2f}",
+        "Ratio": f"{(z * z / q2) ** (1 / 3):.3f}", "SharpRatioFormula": f"{near.fun:.4f}",
+        "SharpRatioNN": f"{sharp_ratio(0.01).fun:.5f}", "SharpGapFormula": pct(near.fun - 1),
+        "SafeLonger": pct((z * z / q2) ** (1 / 3) / near.fun - 1, 0),
         "ProbsA": A["problems"], "ProbsB": B["problems"],
         "WorstB": f"{B['worst_relative_difference']:.0e}".replace("e-0", r"\times10^{-") + "}",
         "ProbsC": sum(d["problems"] for d in spread.values()),
@@ -35,18 +54,35 @@ def main():
         "TestErr": pct(best["smallest_error"]),
         "AvgErrBest": f"{m[10_000]['usual_rmse']:.3f}", "AvgErrMid": f"{m[100_000]['usual_rmse']:.3f}", "AvgErrLast": f"{m[1_000_000]['usual_rmse']:.2f}",
         "AvgCovMid": pct(m[30_000]["usual_coverage"], 0), "PlanHW": f"{m[1_000_000]['plan_half_width']:.3f}",
-        "AnyLimit": f"{more['limit_any_shots']:.3f}", "UsefulShots": f"{m[1_000_000]['plan_shots_used']:,}".replace(",", "{,}"),
+        "AnyLimit": f"{more['limit_any_shots']:.4f}", "UsefulShots": f"{m[1_000_000]['plan_shots_used']:,}".replace(",", "{,}"),
         "PlanErrLast": f"{m[1_000_000]['plan_rmse']:.3f}",
         "DevIdeal": f"{dev['energy_ideal']:.2f}", "DevPlan": f"{dev['half_width']['plan']:.3f}", "DevMixed": f"{dev['half_width']['best mixed']:.3f}",
-        "DevAvg": f"{dev['half_width']['average everything']:.3f}", "DevLimit": f"{dev['limit']:.3f}",
+        "DevAvg": f"{dev['half_width']['average everything']:.3f}", "DevLimit": f"{dev['limit']:.4f}",
         "DevShots": f"{dev['plan_shots_used']:,}".replace(",", "{,}"), "DevBudget": f"{dev['budget']:,}".replace(",", "{,}"),
         "DevGain": pct(1 - dev["half_width"]["plan"] / dev["half_width"]["best mixed"], 0),
         "DevAvgErrLow": f"{min(r['rmse'] for k, r in rows.items() if k[1] == 'average everything'):.2f}",
         "DevAvgErrHigh": f"{max(r['rmse'] for k, r in rows.items() if k[1] == 'average everything'):.1f}",
-        "DevPlanErrHigh": f"{max(r['rmse'] for k, r in rows.items() if k[1] == 'plan'):.2f}",
+        "DevPlanErrHigh": f"{max(r['rmse'] for k, r in rows.items() if k[1] in ('plan', 'sharp plan')):.2f}",
         "DevReps": f"{dev['repeats']:,}".replace(",", "{,}"),
-        "OutHW": f"{out['half_width']:.3f}",
+        "SharpLowCov": pct(covs["lowest_coverage"]), "StrongBelow": pct(strong["smallest_error_below"]), "StrongAbove": pct(strong["largest_error_above"]),
+        "SpareProbs": sum(d["problems_with_unused_shots"] for d in spread.values()),
+        "WorstSharp": pct(max(d["largest_sharp_over_limit"] for d in spread.values()) - 1),
+        "SharpFew": pct(m[1000]["sharp_half_width"] / m[1000]["limit"] - 1, 0),
+        "SharpHW": f"{m[1_000_000]['sharp_half_width']:.4f}", "SharpShots": f"{m[1_000_000]['sharp_shots_used']:,}".replace(",", "{,}"),
+        "DevSharp": f"{dev['half_width']['sharp plan']:.4f}", "DevRatio": f"{dev['rho'][0] / dev['rho'][2]:.0f}",
+        "SamplerSE": f"{dev['sampler_check']:.1f}",
+        "SmallOrderGap": pct(max(r["best_of_all_orders"] / r["floor"] - 1 for r in A["rows"])),
+        "SmallPlanGap": pct(max(r["plan"] / r["best_of_all_orders"] - 1 for r in A["rows"]), 0),
+        "ShareUnderTen": pct(spread[100]["share_gaining_under_10_percent"]), "GainTwo": pct(spread[100]["gain_over_mixed_median_two_settings"]),
+        "OutTwo": pct(out["rows"][1]["coverage"], 0), "OutFive": pct(out["rows"][2]["coverage"]),
+        "OutJumpA": pct(out["rows"][5]["coverage"], 0), "OutJumpB": pct(out["rows"][6]["coverage"], 0),
     }
+    when = out["jump_of_0.2_by_time"]
+    for name, row in zip("ABC", (when[0], when[2], when[3])):
+        macros[f"JumpWhen{name}"], macros[f"JumpCov{name}"] = pct(row["newest_share_after_jump"], 0), pct(row["coverage"], 0)
+    rho = (0.001 / sharp_const) ** 3
+    n_used = near.x ** 2 * 3 / (3 * near.x**2 * rho) ** (2 / 3)
+    macros.update(SteadyRate=tex(rho), SteadyHour=pct(rho * 3.6e6, 3), SteadyShots=f"{n_used / 1e6:.0f} million", SteadyHours=f"{n_used / 3.6e6:.1f}")
     for s, name in ((3, "Three"), (10, "Ten"), (100, "Hundred")):
         g = spread[s]
         macros[f"Gain{name}"] = pct(g["gain_over_mixed"]["median"])
@@ -63,24 +99,25 @@ def main():
         ("A", "Every order tried, small cases", "none beats the optimum", f"none of {A['problems']} did", A["pass"]),
         ("B", "Independent convex solver", r"within 0.01\%", rf"within ${macros['WorstB']}$", B["pass"]),
         ("C", "Whole-shot plan against the optimum", r"within 1\%", rf"within ${macros['WorstGap']}$", worst_gap <= 0.01),
-        ("D", "Coverage, drift inside the bounds", r"at least 95\%", f"lowest {macros['LowCov']}", cov["pass"]),
-        ("E", "Best test between the two devices", r"errs over 5\%", f"errs {macros['TestErr']} or more", best["pass"]),
-        ("F", "Plan divided by limit", "at most 1.65", f"at most {macros['WorstRatio']}", ratio_ok),
+        ("D", "Coverage of the safe interval", r"95\%, less 3 st.\ errors", f"lowest {macros['LowCov']}", cov["pass"]),
+        ("E", "Best test, at the simpler limit", r"errs over 5\%", f"errs {macros['TestErr']} or more", best["pass"]),
+        ("F", "Safe plan divided by limit, 400{,}000 shots", "at most 1.65", f"at most {macros['WorstRatio']}", ratio_ok),
         ("G", "Simulated device", r"coverage 95\%, gap 1\%", "both met, after a fix", dev["pass"]),
         ("H", r"Gain over best mixed plan, spread 100", r"median 10\%", f"median {macros['GainHundred']}", spread[100]["gain_over_mixed"]["median"] >= 0.1),
+        ("I", r"Best test at 97\% and 103\% of the limit", r"over and under 5\%", f"{macros['StrongBelow']} or more, {macros['StrongAbove']} or less", strong["pass"]),
+        ("J", "Coverage of the sharp interval", r"95\%, less 3 st.\ errors", f"lowest {macros['SharpLowCov']}", covs["pass"]),
+        ("K", "Sharp plan divided by limit, unused shots left", "at most 1.02", f"at most {1 + max(d['largest_sharp_over_limit'] for d in spread.values()) - 1:.4f}", max(d["largest_sharp_over_limit"] for d in spread.values()) <= 1.02),
+        ("L", "Sampler of the simulated device", "4.5 standard errors", f"{macros['SamplerSE']} or less", dev["sampler_pass"]),
     ]
     (gen / "tests.tex").write_text(table(" & Test & Pass mark & Result & ",
                                          "".join(f"{a} & {b} & {c} & {d} & {ok(e)} \\\\\n" for a, b, c, d, e in lines)))
 
+    assert macros["SpareProbs"] == macros["ProbsC"]         # the text says "all"
     text = ""
     for eps in (0.01, 0.003, 0.001):
-        rho = eps**3 / (3 * z * z)
-        cells = []
-        for rate in (100, 1000, 10_000):
-            d = 100 * rho * rate * 3600
-            cells.append((f"{d:.0f}" if d >= 100 else f"{d:.2g}") + "\\%")
-        text += f"{eps} & {rho:.1e}".replace("e-0", r"$\times10^{-").replace("e-", r"$\times10^{-") + "}$ & " + " & ".join(cells) + " \\\\\n"
-    (gen / "steady.tex").write_text(table("Half-width & Drift per shot & 100 shots/s & 1{,}000 shots/s & 10{,}000 shots/s", text))
+        cells = [eps**3 / (3 * z * z), (eps / sharp_const) ** 3, eps**3 / (3 * q2)]
+        text += f"{eps} & " + " & ".join(f"${tex(r, 2)}$" for r in cells) + f" & {100 * cells[1] * 3.6e6:.2g}\\% \\\\\n"
+    (gen / "steady.tex").write_text(table(r"Half-width & safe plan & sharp plan & any method & per hour", text))
     print("wrote paper/generated")
 
 

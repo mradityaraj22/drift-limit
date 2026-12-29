@@ -25,7 +25,7 @@
 \maketitle\thispagestyle{fancy}
 
 \begin{abstract}
-\noindent A quantum computer is read by repeating a measurement many times and averaging. The machine drifts while this happens, so old shots describe a machine that no longer exists. I ask how well its \emph{present} value can be known when each measurement setting $i$ may drift by at most $\rho_i$ per shot. I give (i) a measurement order, weights and an interval that covers the present value of a weighted sum of settings with a chosen probability; (ii) a proof that this plan is the best of its kind, and that it has a simple form: measure the slowest-drifting setting first and the fastest-drifting setting last; and (iii) a limit that no method measuring one setting per shot can beat, whether or not it adapts and however many shots it takes. For slow drift the plan is within a factor \Ratio{} of the limit at 95\% confidence, for any number of settings. Both scale as the cube root of the drift speed: to be twice as accurate, the machine must be eight times steadier. The results are checked by trying every order in small cases, by a second solver and by simulation, including a simulated four-qubit device. No real quantum hardware data is used. When the assumed drift bound is wrong the guarantee fails, and I show how badly.
+\noindent A quantum computer is read by repeating a measurement many times and averaging. The machine drifts while this happens, so old shots describe a machine that no longer exists. I ask how well its \emph{present} value can be known when the mean of each measurement setting $i$ may move by at most $\rho_i$ per shot. I give (i) a measurement order and weights for a weighted sum of settings, with a \emph{safe} interval valid for any number of shots and a shorter \emph{sharp} interval valid when many independent shots are used; (ii) a proof of the best order, which is simple: measure the slowest-drifting setting first and the fastest-drifting setting last; and (iii) a limit on what any method measuring one setting per shot can guarantee, whether or not it adapts and however many shots it takes. For slow drift and enough shots, the sharp interval is within \SharpGapFormula{} of the limit at 95\% confidence, for any number of settings, so in this model the limit can almost be reached. All of these lengths scale as the cube root of the drift speed: to be twice as accurate, the machine must be eight times steadier. The results are checked by trying every order in small cases, by a second solver and by simulation, including a simulated four-qubit device. No real quantum hardware data is used. When the assumed drift bound is wrong the guarantee fails, and I show how badly.
 \end{abstract}
 
 \section{The question}
@@ -40,25 +40,27 @@ The difficulty is that an energy or another observable usually needs several mea
 \section{What was known}\label{sec:known}
 \textbf{Stopping early with a guarantee.} \citet{gresch2025} and \citet{hart2026} stop an energy estimation early with a proven error. The intervals of \citet{hart2026} remain valid when the mean changes, but then they cover a weighted average of the means over the run. \citet{cumitini2026} give intervals for a fixed quantum state and name change detection as future work. None of these is a statement about the present value of a drifting machine.
 
-\textbf{Drift.} \citet{proctor2020} detect and track drift from time-ordered data. \citet{punch2025} reallocate shots as a device drifts, tested in simulation. \citet{hu2026} study bandit problems whose rewards drift; their goal is low regret, not an interval.
+\textbf{Drift.} \citet{proctor2020} detect and track drift from time-ordered data. \citet{punch2025} reallocate shots as a device drifts, tested in simulation. \Citet{enk2013} show how drift misleads quantum tomography. In bandit problems, \citet{krishnamurthy2021} use the same assumption as I do, a largest change per step, with one bound for two options, and prove that the regret per step cannot fall below the order of the cube root of that bound. \citet{hu2026} study drifting quantum bandits. The goal in both is low regret, not an interval for a present value.
 
-\textbf{Statistics.} The tools are classical. The link between the best linear estimate and the hardest pair of hypotheses is due to \citet{donoho1994}, and \citet{armstrong2018} build intervals from it. \citet{sacks1978,sacks1984} choose designs that guard against a bounded departure from a model. \citet{atkinson1996} order experiments to cancel a trend of known shape.
+\textbf{Statistics.} The tools are classical, and part of the result is too. Near-best linear estimates of one number from noisy data were developed by \citet{ibragimov1985} and \citet{donoho1994}, and \citet{armstrong2018} build intervals from them. \citet{juditsky2009} treat many independent observations with different distributions. For an order that is \emph{fixed} in advance and independent shots, their Theorem 3.2 already gives a near-best linear estimate and a matching limit. With one setting, the cube root and the triangular weights below are of this classical kind. Splitting effort between measurements for one target goes back at least to \citet{elfving1952}. \citet{sacks1978,sacks1984} choose designs that guard against a bounded departure from a model, and \citet{atkinson1996} order experiments to cancel a trend of known shape.
 
-I did not find the problem below, its measurement order or its limit in the work I read. That is a statement about my search, not proof that nobody has done it.
+What I add is the case where several settings compete for the same shots while all of them drift: the best order, a limit that also covers methods that choose the order as they go, and the fact that the two almost meet.
+
+I did not find this problem, its order or its limit in the work I read. That is a statement about my search, not proof that nobody has done it.
 
 \section{The model}
 Time is counted in shots. Shots $t=1,\dots,T$ are taken, one setting per shot, from settings $1,\dots,K$. The \emph{age} of shot $t$ is $a=T-t$, so the last shot has age $0$. A shot of setting $i$ at time $t$ gives a number in $[-1,1]$ whose mean, given everything before it, is $m_i(t)$. The only assumption about the machine is bounded drift:
 \begin{equation}
 |m_i(t)-m_i(t')|\le \rho_i\,|t-t'| .\label{eq:drift}
 \end{equation}
-The bounds $\rho_i$ are given. The target is the present value $\theta=\sum_i c_i m_i(T)$ with known $c_i\neq0$. For an energy, a setting is a group of Pauli terms read together, $c_i$ is the largest outcome of the group and the outcome is divided by it. The value belongs to the noisy machine: correcting its errors is a separate problem.
+The bounds $\rho_i$ are given. The target is the present value $\theta=\sum_i c_i m_i(T)$ with known $c_i\neq0$. For an energy, a setting is a group of Pauli terms read together, $c_i$ is the largest absolute outcome of the group and the outcome is divided by it. The value belongs to the noisy machine: correcting its errors is a separate problem.
 
 A \emph{plan} fixes the setting $i(a)$ and a weight $v(a)$ for each age, with the weights of setting $i$ adding up to $c_i$. The estimate is $\hat\theta=\sum_a v(a)X(a)$, where $X(a)$ is the outcome.
 
 \section{Results}
 Write $z=\sqrt{2\log(2/\delta)}$, where $1-\delta$ is the wanted confidence, and $\pos{x}=\max(x,0)$.
 
-\begin{theorem}[A valid interval]\label{thm:valid}
+\begin{theorem}[The safe interval]\label{thm:valid}
 For every machine that obeys \eqref{eq:drift}, $|\hat\theta-\theta|\le H$ with probability at least $1-\delta$, where
 \begin{equation}
 H = z\Big(\sum_a v(a)^2\Big)^{1/2}+\sum_a |v(a)|\,\rho_{i(a)}\,a .\label{eq:H}
@@ -68,16 +70,16 @@ The plan may depend on any data collected before its first shot.
 \begin{proof}
 Since the weights of setting $i$ add up to $c_i$, the error is $\sum_a v(a)\big(X(a)-m_{i(a)}(T-a)\big)+\sum_a v(a)\big(m_{i(a)}(T-a)-m_{i(a)}(T)\big)$. By \eqref{eq:drift} the second sum is at most $\sum_a|v(a)|\rho_{i(a)}a$ in size. The first is a sum of martingale differences, each in an interval of length $2|v(a)|$. By the Hoeffding--Azuma inequality \citep{hoeffding1963,azuma1967} it exceeds $u$ in size with probability at most $2\exp(-u^2/(2\sum_a v(a)^2))$, which is $\delta$ at $u=z(\sum_a v(a)^2)^{1/2}$. All of this holds given the data before the first shot.
 \end{proof}
-To report again and again, give the $k$th report confidence $1-\delta/(k(k+1))$. The failure probabilities add up to $\delta$, so all reports hold together and one may stop after any of them.
+To report again and again, give the $k$th report confidence $1-\delta/(k(k+1))$. The failure probabilities add up to $\delta$, so all reports hold together. Each report time and plan must be fixed before the first shot that the plan uses, so plans that overlap must agree on the shots they share.
 
-Next, the best plan. Allow a shot to be shared: setting $i$ gets a fraction $p_i(a)$ of age $a$, with $\sum_i p_i(a)=1$, and weight $v_i(a)$, and $v_i(a)^2/p_i(a)$ replaces $v(a)^2$ in \eqref{eq:H}. Ordinary plans are the case where the fractions are $0$ or $1$, so the best shared plan is at least as good as every ordinary plan. If $T$ is infinite, assume every $\rho_i>0$.
+Next, the best plan. Allow a shot to be shared: setting $i$ gets a fraction $p_i(a)$ of age $a$, with $\sum_i p_i(a)=1$, and weight $v_i(a)$, and $v_i(a)^2/p_i(a)$ replaces $v(a)^2$ in \eqref{eq:H}. Ordinary plans are the case where the fractions are $0$ or $1$, so the best shared plan is at least as good as every ordinary plan. A shared shot is a device of the proof, not a real measurement. If $T$ is infinite, assume every $\rho_i>0$.
 
 \begin{theorem}[The best plan]\label{thm:best}
-The smallest half-width of a shared plan is
+The smallest value of \eqref{eq:H} for a shared plan is
 \begin{equation}
 H^\star=\max_{\lambda\ge0}\Big\{\sum_i|c_i|\lambda_i \;:\; \sum_{a}\max_i\pos{\lambda_i-\rho_i a}^2\le z^2\Big\}.\label{eq:star}
 \end{equation}
-A best plan uses, at each age, only settings whose line $\lambda_i-\rho_i a$ is highest, with weight proportional to its height. If the drift bounds are all different, each setting is therefore measured in one block, from the slowest-drifting setting (first) to the fastest (last), with at most $K-1$ changes of setting.
+A best plan uses, at each age, only settings whose line $\lambda_i-\rho_i a$ is highest, with weight proportional to its height. It can be chosen so that each setting is measured in one block, from the slowest-drifting setting (first) to the fastest (last), with at most $K-1$ changes of setting and at most one shared shot at each change.
 \end{theorem}
 \begin{proof}
 \emph{No plan is better.} Let $\lambda$ satisfy the constraint in \eqref{eq:star}. For any shared plan,
@@ -87,12 +89,12 @@ A best plan uses, at each age, only settings whose line $\lambda_i-\rho_i a$ is 
 \end{align*}
 and the second bracket is at most $z^2$, because an average over $i$ is at most the maximum.
 
-\emph{Some plan reaches it.} The constraint function $g(\lambda)$ is convex, and the maximum is attained: the feasible set is closed and bounded, since the term $a=0$ gives $\lambda_i\le z$. At a maximum $\lambda$, the Lagrange conditions give $\eta>0$ and a subgradient of $g$ equal to $(|c_i|)/\eta$. A subgradient of a maximum is an average over the settings that attain it, so there are fractions $p_i(a)$, supported on the highest lines, with $|c_i|=2\eta\sum_a p_i(a)\pos{\lambda_i-\rho_ia}$. Take $v_i(a)=2\eta\,\sgn(c_i)\,p_i(a)\pos{\lambda_i-\rho_ia}$. Its weights add up to $c_i$, every inequality above becomes an equality, and the constraint is active. So its half-width is $\sum_i|c_i|\lambda_i$.
+\emph{Some plan reaches it.} The constraint function $g(\lambda)$ is convex, and the maximum is attained: the feasible set is closed and bounded, since the term $a=0$ gives $\lambda_i\le z$. At a maximum $\lambda$, the Lagrange conditions give $\eta>0$ and a subgradient of $g$ equal to $(|c_i|)/\eta$. (No $\lambda_i$ is $0$ there: the $i$th part of the subgradient would be $0$, but $c_i\neq0$.) A subgradient of a maximum is an average over the settings that attain it, so there are fractions $p_i(a)$, supported on the highest lines, with $|c_i|=2\eta\sum_a p_i(a)\pos{\lambda_i-\rho_ia}$. Take $v_i(a)=2\eta\,\sgn(c_i)\,p_i(a)\pos{\lambda_i-\rho_ia}$. Its weights add up to $c_i$, every inequality above becomes an equality, and the constraint is active. So its half-width is $\sum_i|c_i|\lambda_i$.
 
-\emph{The order.} Two lines with different slopes cross once. Going back in time, the highest line can only change to a flatter one.
+\emph{The order.} Two lines with different slopes cross once. Going back in time, the highest line can only change to a flatter one. Settings with equal bounds have the same line at a best $\lambda$, and only the sum of their weights is constrained by it, so they can be measured one after another.
 \end{proof}
 
-Figure~\ref{fig:order} shows an example. Settings with equal bounds share one block and are alternated in it in proportion to $|c_i|$, which is the usual split of shots for a steady machine with equal variances. The proof also gives a certificate: any feasible $\lambda$ is a lower bound for every plan, so the quality of a computed plan is known without trusting the solver.
+Figure~\ref{fig:order} shows an example. A real plan rounds each shared shot to one setting. I do not prove a bound on the loss, but any feasible $\lambda$ gives a certificate, checked for every plan I use. With many shots the loss is tiny. With 6 to 8 shots it is not: in the small cases of Section~\ref{sec:checks} the best real order was up to \SmallOrderGap{} above $H^\star$, and my rounded plan was up to \SmallPlanGap{} worse than the best real order. The proof shows why the certificate works: any feasible $\lambda$ is a lower bound for every plan, so the quality of a computed plan is known without trusting the solver.
 
 \begin{figure}[t]\centering
 \includegraphics[width=.86\linewidth]{figures/order}
@@ -107,15 +109,16 @@ H^\star\approx(3z^2\rho)^{1/3},\qquad\text{using only the last }(3z^2/\rho^2)^{1
 At 95\% confidence the first is $\PlanConst\,\rho^{1/3}$.
 \end{corollary}
 \begin{proof}
-For slow drift the sum over ages in \eqref{eq:star} is an integral, up to one term of size $\max_i\lambda_i^2$, which is small against $z^2$. Replacing $(\rho,\lambda,a)$ by $(s\rho,\,s^{1/3}\lambda,\,s^{-2/3}a)$ leaves the integral unchanged. For one setting it is $\lambda^3/(3\rho)$.
+For slow drift the sum over ages in \eqref{eq:star} is an integral, up to one term of size $\max_i\lambda_i^2$, which is small against $z^2$ because $\lambda_i\le(3z^2\rho_i)^{1/3}$ up to the same error. Replacing $(\rho,\lambda,a)$ by $(s\rho,\,s^{1/3}\lambda,\,s^{-2/3}a)$ leaves the integral unchanged. For one setting it is $\lambda^3/(3\rho)$.
 \end{proof}
-So being twice as accurate needs a machine that is eight times steadier, or shots that are eight times faster. Shots older than the stated number have weight zero.
+So in this model being twice as accurate needs a machine that is eight times steadier, or shots that are eight times faster. Another kind of drift, such as a random walk without a speed limit, would follow another law. Shots older than the stated number have weight zero.
 
 \begin{proposition}[Mixing the settings]\label{prop:mix}
 Suppose instead that the settings are mixed evenly through time in fixed shares, with the best shares and weights, unlimited shots and slow drift. The best shares are proportional to $|c_i|\rho_i^{1/3}$ and the half-width is
 \begin{equation}
-H_{\rm mix}=\sum_i|c_i|\,(3z^2\rho_i)^{1/3}, \qquad H^\star\le H_{\rm mix}\le K^{1/3}H^\star .
+H_{\rm mix}=\sum_i|c_i|\,(3z^2\rho_i)^{1/3}, \qquad H^\star\le H_{\rm mix}\le K^{1/3}H^\star ,
 \end{equation}
+all up to a relative error that vanishes with the drift.
 \end{proposition}
 \begin{proof}
 With shares $p_i$ the constraint is $\sum_i p_i\lambda_i^3/(3\rho_i)\le z^2$. Maximising $\sum_i|c_i|\lambda_i$ gives the half-width $(3z^2)^{1/3}\big(\sum_i|c_i|^{3/2}\rho_i^{1/2}p_i^{-1/2}\big)^{2/3}$. This is smallest at $p_i\propto|c_i|\rho_i^{1/3}$, where it equals $H_{\rm mix}$. A mixed plan is a plan, so $H^\star\le H_{\rm mix}$. For the last inequality take $\lambda_i=(3z^2\rho_i/K)^{1/3}$. Each setting alone then uses $z^2/K$ of the constraint, so the maximum over settings uses at most $z^2$, and $\sum_i|c_i|\lambda_i=K^{-1/3}H_{\rm mix}$.
@@ -125,92 +128,113 @@ Each term of $H_{\rm mix}$ is the half-width that setting would have with the ma
 Finally, the limit. A \emph{method} chooses each setting from the outcomes so far, possibly at random, and then reports an interval at time $T$.
 
 \begin{theorem}[The limit]\label{thm:limit}
-Let $0<\delta<1/2$, and let $\lambda\ge0$ satisfy $\max_i\lambda_i<1$ and
+Let $0<\delta<1/2$, let $\lambda\ge0$ with $e_a=\max_i\pos{\lambda_i-\rho_ia}<1$ for all $a$, and let $B_a$ be independent outcomes $\pm1$ with means $e_a$. Put $S=\sum_aB_a\log\frac{1+e_a}{1-e_a}$ and
 \begin{equation}
-\sum_a-\log\Big(1-\max_i\pos{\lambda_i-\rho_ia}^2\Big)<\log\frac{1}{4\delta(1-\delta)} .\label{eq:limit}
+\beta(\lambda)=P(S<0)+\tfrac12P(S=0).
 \end{equation}
-No method whose half-width is always below $L=\sum_i|c_i|\lambda_i$ covers the present value with probability at least $1-\delta$ on every machine that obeys \eqref{eq:drift}. This holds for any number of shots.
+If $\beta(\lambda)>\delta$, no method whose half-width is always below $L=\sum_i|c_i|\lambda_i$ covers the present value with probability at least $1-\delta$ on every machine that obeys \eqref{eq:drift}. This holds for any number of shots. A simple sufficient condition is
+\begin{equation}
+\sum_a-\log\big(1-e_a^2\big)<\log\frac{1}{4\delta(1-\delta)} .\label{eq:limit}
+\end{equation}
 \end{theorem}
 \begin{proof}
-Take two machines with outcomes $\pm1$ and means $m^\pm_i(T-a)=\pm\sgn(c_i)\pos{\lambda_i-\rho_ia}$. Both obey \eqref{eq:drift}, and their targets are $\pm L$. An interval of half-width below $L$ cannot hold both. If the method covers with probability at least $1-\delta$, then the event $E$ that its interval holds $+L$ has $P^+(E)\ge1-\delta$ and $P^-(E)\le\delta$. For any event the Cauchy--Schwarz inequality gives
-\[
-\int\!\sqrt{dP^+dP^-}\le\sqrt{P^+(E)P^-(E)}+\sqrt{P^+(E^c)P^-(E^c)}\le2\sqrt{\delta(1-\delta)} ,
-\]
-where the last step uses $\delta<1/2$. Now compute the left side shot by shot. If the method picks setting $i$ at age $a$, that shot contributes the factor $\sqrt{1-\pos{\lambda_i-\rho_ia}^2}$, whatever happened before. This is at least $\sqrt{1-\max_i\pos{\lambda_i-\rho_ia}^2}$. Going back from the last shot to the first, the integral is at least the product of these numbers over all ages, which by \eqref{eq:limit} is more than $2\sqrt{\delta(1-\delta)}$. That is a contradiction.
-\end{proof}
+\emph{Two machines.} Take two machines, ``$+$'' and ``$-$'', with independent outcomes $\pm1$. At age $a$ their means are $m^\pm_i(T-a)=\pm\sgn(c_i)\pos{\lambda_i-\rho_ia}$. Both obey \eqref{eq:drift}, and their targets are $\pm L$. An interval of half-width below $L$ cannot hold both. Decide ``$+$'' if the interval holds $+L$ and ``$-$'' otherwise. If the method covers with probability at least $1-\delta$ on both machines, this decision is wrong with probability at most $\delta$ on each.
 
-\begin{corollary}[How close the plan is]\label{cor:ratio}
-For unlimited shots and slow drift, the half-width of the best plan divided by the limit is at most
-\[
-\left(\frac{2\log(2/\delta)}{\log\frac{1}{4\delta(1-\delta)}}\right)^{1/3},
-\]
-whatever $K$, $c$ and $\rho$ are. It is $\Ratio$ at 95\% confidence and tends to $2^{1/3}\approx\RatioLow$ as $\delta\to0$.
+\emph{Choosing the setting does not help.} Suppose nature first draws $\pm B_a$ for all $a$, with the sign of the true machine. If the method asks for setting $i$ at age $a$, multiply $\pm B_a$ by a separate random sign whose mean is $\sgn(c_i)\pos{\lambda_i-\rho_ia}/e_a$, which lies in $[-1,1]$ (a fair sign if $e_a=0$). The result is $\pm1$ with mean $m_i^\pm(T-a)$, as it should be, and the extra signs do not depend on which machine is true. So any method can be run on the outcomes $\pm B_a$ alone, and its decision is a test between ``$+$'' and ``$-$'' based on them.
+
+\emph{The best test.} By the Neyman--Pearson lemma, the two error probabilities of any such test add up to at least $\sum\min(P^+,P^-)$, over all outcomes. The likelihood ratio favours ``$+$'' exactly when $S>0$, so by symmetry this sum is $2\beta(\lambda)>2\delta$. That is a contradiction.
+
+\emph{The simple condition.} The sum $\sum\sqrt{P^+P^-}$ equals $\prod_a\sqrt{1-e_a^2}$, and by the Cauchy--Schwarz inequality it is at most $2\sqrt{\beta(1-\beta)}$. Under \eqref{eq:limit} the product is more than $2\sqrt{\delta(1-\delta)}$, so $\beta>\delta$.
+\end{proof}
+The first step is Le Cam's method of two hypotheses \citep{tsybakov2009}, and the second compares two experiments in the sense of \citet{blackwell1953}. The limit is about what can be \emph{guaranteed}. A method may sometimes report a shorter interval, but then it must sometimes report a longer one or fail on some machine.
+
+The safe interval pays for being valid for any number of shots. With many independent shots the normal distribution gives a shorter one.
+
+\begin{proposition}[The sharp interval]\label{prop:sharp}
+Let the shots be independent, and put $s=(\sum_av(a)^2)^{1/2}$ and $b=\sum_a|v(a)|\rho_{i(a)}a$. Let $H_{\rm sharp}$ solve $P(|b+sN|>H_{\rm sharp})=\delta$ for a standard normal $N$. Along any sequence of plans with $\max_a|v(a)|/s\to0$, the smallest coverage of $\hat\theta\pm H_{\rm sharp}$ over all machines that obey \eqref{eq:drift} is at least $1-\delta-o(1)$.
+\end{proposition}
+\begin{proof}
+Let $\sigma\le s$ be the standard deviation of $\hat\theta$ and $\beta_0$ its bias, $|\beta_0|\le b<H_{\rm sharp}$. The chance $P(|\beta_0+\sigma N|>H_{\rm sharp})$ grows with $|\beta_0|$ and with $\sigma$, so it is at most $\delta$. Let $q=\Phi^{-1}(1-\delta)$. If $\sigma^2\ge\delta q^2s^2$, the Berry--Esseen theorem bounds the distance to the normal distribution by a constant times $\max_a|v(a)|/s$, the same for all machines. If $\sigma^2<\delta q^2s^2$, note that $H_{\rm sharp}-b\ge qs$, so Chebyshev's inequality bounds the failure probability by $\sigma^2/(qs)^2<\delta$.
+\end{proof}
+To choose the plan, I solve \eqref{eq:star} for many values of $z$. Each gives the smallest $b$ for its $s$, and I keep the one with the shortest $H_{\rm sharp}$.
+
+\begin{corollary}[How close the plans are]\label{cor:ratio}
+Let the number of shots be unlimited and all drift slow. Let $L^\star$ be the largest limit that Theorem~\ref{thm:limit} gives, and $q=\Phi^{-1}(1-\delta)$. Whatever $K$, $c$ and $\rho$ are, up to a relative error that vanishes with the drift,
+\begin{equation}
+\frac{H^\star}{L^\star}=\Big(\frac{2\log(2/\delta)}{q^2}\Big)^{1/3},\qquad
+\frac{H_{\rm sharp}}{L^\star}=\min_{z>0}\ \frac{2\,w(z/2)}{3\,z^{1/3}q^{2/3}},
+\end{equation}
+where $w(t)$ solves $P(|t+N|>w)=\delta$. At 95\% confidence the ratios are \Ratio{} and \SharpRatioFormula. The second tends to $1$ as $\delta\to0$; at 99\% it is \SharpRatioNN. For one setting with $|c|=1$, $L^\star\approx(3q^2\rho)^{1/3}$, which is $\LimitConst\,\rho^{1/3}$ at 95\%.
 \end{corollary}
 \begin{proof}
-For small $\lambda$, $-\log(1-x^2)=x^2(1+o(1))$, so \eqref{eq:limit} is the constraint of \eqref{eq:star} with a smaller number in place of $z^2$. By the scaling in Corollary~\ref{cor:cube} the maximum is proportional to the cube root of that number.
+For slow drift every $e_a$ is small. Then $S$ is close to normal with mean $2V$ and variance $4V$, where $V=\sum_ae_a^2$, so $\beta(\lambda)$ tends to $\Phi(-\sqrt V)$ and the condition $\beta>\delta$ becomes $V<q^2$. That is the constraint of \eqref{eq:star} with $q$ in place of $z$. By the scaling in Corollary~\ref{cor:cube} its maximum is $h(z)=\kappa z^{2/3}$, where $\kappa$ depends only on $c$ and $\rho$. This gives the first ratio. By Theorem~\ref{thm:best}, $h(z)$ is the smallest value of $zs+b$, so the best plan has $s=h'(z)=\tfrac23\kappa z^{-1/3}$ and $b=h-zs=\tfrac12zs$. Its sharp half-width is $s\,w(z/2)$, which gives the second ratio. Since $w(t)$ is more than $t+q$ and tends to it as $\delta\to0$, and $\min_z\frac{2(z/2+q)}{3z^{1/3}q^{2/3}}=1$ at $z=q$, the second ratio tends to $1$.
 \end{proof}
+So the order of Theorem~\ref{thm:best} is not only the best for intervals of my form. For slow drift and many independent shots, no method, however it chooses its settings, can guarantee an interval shorter by more than \SharpGapFormula{} at 95\%.
 
-\textbf{What this means for a machine.} Table~\ref{tab:steady} turns the one-setting formula around. At a thousand shots per second, a guaranteed error of $0.001$ needs a signal that moves by less than about $0.016\%$ of its largest value in an hour.
+\textbf{What this means for a machine.} Table~\ref{tab:steady} turns the one-setting formulas around. An error of $0.001$ can be guaranteed only if the drift bound is at most about $\SteadyRate$ per shot. At a thousand shots per second that is \SteadyHour{} of the largest outcome per hour, and the plan then needs \SteadyShots{} shots, or \SteadyHours{} hours. The bound must hold at every moment. A small net change over an hour is not enough.
 
 \begin{table}[t]\centering\small
-\caption{Largest drift that still allows a guaranteed 95\% half-width, for one setting with outcomes in $[-1,1]$. The last columns give the change of the mean per hour, in percent of $1$, at three shot rates. Entries above 100\% mean that the drift is no obstacle.}\label{tab:steady}
+\caption{Largest drift per shot at which a 95\% half-width can be guaranteed, for one setting with outcomes in $[-1,1]$ and as many shots as are useful. Above the drift in the fourth column no method can guarantee it. The last column is the third at a thousand shots per second, in percent of the largest outcome.}\label{tab:steady}
 \input{generated/steady}
 \end{table}
 
 \textbf{Without a bound there is no guarantee.} If the machine may jump at any moment, it can jump just before the last shot. Then only one shot, of one setting, describes the present machine. So a bound such as \eqref{eq:drift} is not a convenience: some assumption about the drift is needed.
 
-\section{Checks}
-The assumptions, test problems and pass marks were committed to the project's repository before the experiments were run. Table~\ref{tab:tests} lists the outcome.
+\section{Checks}\label{sec:checks}
+The assumptions, test problems and pass marks were committed to the project's repository before the experiments were run. Small trial runs came first and shaped the question. A later check of the proofs led to the stronger Theorem~\ref{thm:limit} and the sharp interval. Tests I to L were added then, again before their runs. Table~\ref{tab:tests} lists the outcome. Many of these tests repeat what the theorems say, so they test my code and my algebra more than the claims themselves.
 
 \begin{table}[t]\centering\small
-\caption{Tests with pass marks fixed in advance. One exception: the second mark of test G was added after the failure described in Section~\ref{sec:device}.}\label{tab:tests}
+\caption{Tests with pass marks fixed in advance, with one exception: the second mark of test G was added after the failure described in Section~\ref{sec:device}. Test F was registered with a weaker limit; the stronger one makes it easier to pass.}\label{tab:tests}
 \input{generated/tests}
 \end{table}
 
 \textbf{Is the optimum right?} In \ProbsA{} small problems I tried every possible order of the settings. In \ProbsB{} larger ones I solved \eqref{eq:star} again with a general convex solver. In \ProbsC{} problems with up to 400{,}000 shots, the whole-shot plan matched the bound for all plans to within $\WorstGap$.
 
-\textbf{Does the interval cover?} In \CovRows{} combinations of a problem and a kind of drift (none, steady in both directions, a wave and a random walk at full speed), the lowest coverage was \LowCov{} over \CovReps{} repeats. That is more than the 95\% asked for. The interval must hold for every machine, so it is cautious for any particular one.
+\textbf{Do the intervals cover?} I used \CovRows{} combinations of a problem and a kind of drift (none, steady in both directions, a wave and a random walk at full speed), with \CovReps{} repeats each. The lowest coverage of the safe interval was \LowCov. It is more than 95\% even in the worst direction, because Hoeffding's inequality is loose. The sharp interval, on \CovRows{} other combinations, had a lowest coverage of \SharpLowCov, which is 95\% within the simulation error, and about 99\% when nothing drifts.
 
-\textbf{Is the limit real?} I simulated the best possible test between the two machines of Theorem~\ref{thm:limit}. It was wrong at least \TestErr{} of the time, more than the 5\% that a shorter interval would need. The gap between the two numbers shows that the limit could still be raised.
+\textbf{Is the limit real?} I simulated the best possible test between the two machines of Theorem~\ref{thm:limit}. At 97\% of the limit it was wrong at least \StrongBelow{} of the time, and at 103\% of it at most \StrongAbove. The limit therefore sits where the error passes 5\%. At the simpler limit \eqref{eq:limit} the test was wrong at least \TestErr{} of the time, which is why \eqref{eq:limit} alone is not sharp.
 
-\textbf{Do more shots help?} Figure~\ref{fig:shots} shows two settings under steady drift. The typical error of the ordinary average falls to \AvgErrBest{} at ten thousand shots and then \emph{grows}, to \AvgErrMid{} at a hundred thousand and \AvgErrLast{} at a million. Its usual 95\% interval keeps shrinking: at thirty thousand shots it holds the truth only \AvgCovMid{} of the time. The plan uses the last \UsefulShots{} shots, ignores the rest and stays at a guaranteed \PlanHW. No method can promise less than \AnyLimit.
+\textbf{Do the plan and the limit meet?} In all \SpareProbs{} problems the sharp plan left some of the 400{,}000 shots unused and was at most \WorstSharp{} longer than the limit. When there are too few shots for the drift to matter the match is worse: \SharpFew{} at a thousand shots in the example of Figure~\ref{fig:shots}. Without drift the interval is $1.96$ standard errors long on each side and the limit is $1.645$, which is the usual difference between a two-sided interval and a choice between two hypotheses.
+
+\textbf{Do more shots help?} Figure~\ref{fig:shots} shows two settings under steady drift. The typical error of the ordinary average falls to \AvgErrBest{} at ten thousand shots and then \emph{grows}, to \AvgErrMid{} at a hundred thousand and \AvgErrLast{} at a million. Its usual 95\% interval keeps shrinking: at thirty thousand shots it holds the truth only \AvgCovMid{} of the time. The safe plan uses the last \UsefulShots{} shots, ignores the rest and stays at a guaranteed \PlanHW. The sharp plan uses \SharpShots{} and stays at \SharpHW. No method can guarantee less than \AnyLimit.
 
 \begin{figure}[t]\centering
 \includegraphics[width=.86\linewidth]{figures/more-shots}
 \caption{More shots can make the answer worse. Simulation with $c=(1,0.6)$, $\rho=(10^{-6},3\times10^{-7})$ and steady drift in the worst direction. The orange line is the root-mean-square error, not a promise, so it may enter the grey region. The grey region is Theorem~\ref{thm:limit}.}\label{fig:shots}
 \end{figure}
 
-\textbf{How much does the order matter?} It depends on how different the drift speeds are (Figure~\ref{fig:gains}, left). When they spread over a factor of 100, the best order gives intervals shorter than the best mixed plan by \GainHundred{} in the median and \GainMax{} at most. That passes the mark of 10\% I had set. For a spread of 10 the median gain is \GainTen{} and for a spread of 3 it is \GainThree. By the cube-root law a gain of \GainHundred{} is worth a machine that drifts about \SlowerHundred{} more slowly. Against a simpler habit, equal shots averaged over the best recent window, the median gains are \GainWHundred, \GainWTen{} and \GainWThree.
+\textbf{How much does the order matter?} It depends on how different the drift speeds are (Figure~\ref{fig:gains}, left). When they differ by a factor of up to 100, the best order gives intervals shorter than the best mixed plan by \GainHundred{} in the median and \GainMax{} at most. That passes the mark of 10\% I had set, but \ShareUnderTen{} of those problems gain less than 10\%, and with only two settings the median is \GainTwo. For a spread of 10 the median gain is \GainTen{} and for a spread of 3 it is \GainThree. By the cube-root law a gain of \GainHundred{} is worth a machine that drifts about \SlowerHundred{} more slowly. Against a simpler habit, equal shots averaged over the best recent window, the median gains are \GainWHundred, \GainWTen{} and \GainWThree.
 
 \begin{figure}[t]\centering
 \includegraphics[width=\linewidth]{figures/gains}
-\caption{Left: gain from the best order, median and 10th to 90th percentile over random problems. Right: coverage when the drift assumption is broken, 4{,}000 repeats each. The jump happens at a random moment of the plan.}\label{fig:gains}
+\caption{Left: gain from the best order, median and 10th to 90th percentile over random problems. Right: coverage of the safe interval when the drift assumption is broken, 4{,}000 repeats each. The jump happens at a random moment of the plan.}\label{fig:gains}
 \end{figure}
 
 \section{A simulated device}\label{sec:device}
-As a full example I measured the energy of a simulated four-qubit XXZ spin chain (coupling $1$, anisotropy $0.6$, field $0.4$) in its ground state, energy $\DevIdeal$. It needs three settings: all qubits read in the $X$, $Y$ or $Z$ basis. Dephasing damps the $X$ and $Y$ results but not $Z$. I let it change by at most $2\times10^{-6}$ per shot and qubit, and the readout error by at most $2\times10^{-7}$. The resulting bounds make $X$ and $Y$ drift about 23 times faster than $Z$. These speeds are invented for the test. They do not describe a real machine. The sampling agrees with a density-matrix calculation to rounding error.
+As a full example I measured the energy of a simulated four-qubit XXZ spin chain (coupling $1$, anisotropy $0.6$, field $0.4$) in its ground state, energy $\DevIdeal$. It needs three settings: all qubits read in the $X$, $Y$ or $Z$ basis. Dephasing damps the $X$ and $Y$ results but not $Z$. I let it change by at most $2\times10^{-6}$ per shot and qubit, and the readout error by at most $2\times10^{-7}$. The resulting bounds make $X$ and $Y$ drift about \DevRatio{} times faster than $Z$. These speeds are invented for the test. They do not describe a real machine. The formula for the means agrees with a density-matrix calculation to rounding error, and the sampled means agree with the formula within \SamplerSE{} standard errors.
 
-With \DevBudget{} shots available the plan uses the last \DevShots: $Z$ first, then $X$ and $Y$ alternating. Its half-width is \DevPlan, which is \DevGain{} shorter than the best mixed plan (\DevMixed). The limit is \DevLimit. In \DevReps{} runs for each of three kinds of drift the interval always covered, and the typical error was at most \DevPlanErrHigh. Averaging all shots reports $\pm\DevAvg$ while its typical error lies between \DevAvgErrLow{} and \DevAvgErrHigh.
+With \DevBudget{} shots available the safe plan uses the last \DevShots, with $Z$ first and only two changes of setting. Its half-width is \DevPlan, which is \DevGain{} shorter than the best mixed plan (\DevMixed). The sharp plan has \DevSharp, and the limit is \DevLimit. That limit is for any machine with these coefficients and drift bounds and outcomes in $[-1,1]$. Someone who also uses what is known about this device, for example that its $Z$ outcome never reaches $-1$, could do better. In \DevReps{} runs for each of three kinds of drift both intervals always covered, and the typical error was at most \DevPlanErrHigh. Averaging all shots reports $\pm\DevAvg$ while its typical error lies between \DevAvgErrLow{} and \DevAvgErrHigh.
 
-\textbf{A failure worth reporting.} In its first run this experiment passed its coverage mark with an interval 26 times too wide. The bounds for $X$ and $Y$ differed only by rounding, and my solver put them in separate blocks. A very wide interval always covers, so the mark could not notice. I corrected the solver, added a test for nearly equal bounds, and now also require the plan to be within 1\% of the optimum.
+\textbf{A failure worth reporting.} In its first run this experiment passed its coverage mark with an interval 26 times too wide. The bounds for $X$ and $Y$ differed only by rounding, and my solver gave $X$ a single, very old shot. A very wide interval always covers, so the mark could not notice. I corrected the solver, added a test for nearly equal bounds, and now also require the plan to be within 1\% of the optimum. Before that, the experiment had stopped with an error because my starting noise was too high, and I lowered it. The old solver is in the repository's history, so the 26 is the one number here that the final code does not rebuild.
 
 \section{When it fails}
-The right side of Figure~\ref{fig:gains} breaks the assumption on purpose. If the machine drifts twice as fast as the bound, coverage falls to 91\%. At five times the bound it is almost zero. One sudden jump of $0.1$ or $0.2$ leaves it at 84 to 87\%. The method does not notice any of this by itself. The bounds must come from outside, for example from calibration records or from a drift study such as that of \citet{proctor2020}, and a user should state them with the result.
+The right side of Figure~\ref{fig:gains} breaks the assumption on purpose. If the machine drifts twice as fast as the bound, coverage of the safe interval falls to \OutTwo. At five times the bound it is \OutFive. One sudden jump of all settings in the worst direction, at a random moment of the plan, leaves it at \OutJumpA{} for a jump of $0.1$ and \OutJumpB{} for $0.2$. These averages hide the worst case. If the jump of $0.2$ comes before the newest \JumpWhenA{} of the shots, coverage is \JumpCovA; before the newest \JumpWhenB, \JumpCovB; before the newest half, \JumpCovC. The method does not notice any of this by itself. The bounds must come from outside, for example from calibration records or from a drift study such as that of \citet{proctor2020}, and a user should state them with the result.
 
 \section{Limits of this work}
 \begin{itemize}\setlength\itemsep{1pt}
 \item Everything here is mathematics and simulation. It has not been tried on real quantum hardware.
 \item The bounds $\rho_i$ are assumed. Data can show that a bound is too small, but not that it is large enough.
-\item The interval uses only that outcomes lie in $[-1,1]$. Using their variance would shorten it when the means are near $\pm1$.
+\item The sharp interval needs independent shots, and many of them. The safe interval needs neither, and is about \SafeLonger{} longer.
+\item Both intervals use only that outcomes lie in $[-1,1]$. Using their variance could shorten them when the means are near $\pm1$, and so could facts about the machine that the model leaves out.
 \item The limit allows one setting per shot from a fixed list. It does not cover joint measurements on several copies, or a list with better settings.
 \item The limit is for a report at a fixed time. It does not cover a method that chooses when to report.
 \item Time is counted in shots, so pauses for changing a setting or recalibrating are left out.
 \end{itemize}
 
 \section{Conclusion}
-A drifting quantum computer has an accuracy that more shots cannot buy. With drift speed $\rho$ per shot it is of order $\rho^{1/3}$. A simple plan comes within a factor \Ratio{} of the limit: measure what drifts slowly first and what drifts fast last, trust recent shots more, and ignore the oldest. The order itself brings a modest gain, which grows with the difference between the drift speeds. The larger lesson is that beyond a certain number of shots, only a steadier or a faster machine helps.
+A drifting quantum computer has an accuracy that more shots cannot buy. If its means move by at most $\rho$ per shot, that accuracy is of order $\rho^{1/3}$. For slow drift and many independent shots the limit can almost be reached, and by a simple plan: measure what drifts slowly first and what drifts fast last, trust recent shots more, and ignore the oldest. The order itself brings a modest gain over good mixing, which grows with the difference between the drift speeds. Within this model, once enough shots are taken, only a steadier or a faster machine helps.
 
-\paragraph{Code and data.} All code, tests, results and the log of failures are at \url{https://github.com/mradityaraj22/drift-limit}. One command rebuilds every number and figure in this paper.
+\paragraph{Code and data.} All code, tests, results and the log of failures are at \url{https://github.com/mradityaraj22/drift-limit}. One command rebuilds the results, the numbers taken from them, the figures and this paper.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

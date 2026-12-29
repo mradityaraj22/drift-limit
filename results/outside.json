@@ -37,5 +37,23 @@
    "coverage": 0.837,
    "repeats": 4000
   }
+ ],
+ "jump_of_0.2_by_time": [
+  {
+   "newest_share_after_jump": 0.02,
+   "coverage": 0.0
+  },
+  {
+   "newest_share_after_jump": 0.1,
+   "coverage": 0.00175
+  },
+  {
+   "newest_share_after_jump": 0.25,
+   "coverage": 0.3945
+  },
+  {
+   "newest_share_after_jump": 0.5,
+   "coverage": 0.987
+  }
  ]
 }

@@ -36,9 +36,10 @@ def more_shots():
     ax.fill_between(n, 1e-3, get("limit"), color="#ececec", lw=0)
     ax.plot(n, get("limit"), color=SOFT, lw=1.2)
     ax.plot(n, get("usual_rmse"), color=ORANGE, marker="o", ms=5, label="average every shot: typical error (no warning given)")
-    ax.plot(n, get("plan_half_width"), color=BLUE, marker="o", ms=5, label="my plan: guaranteed half-width (95%)")
-    ax.text(1200, 0.0068, "no method can promise\na half-width in this region", color=SOFT, fontsize=8.5)
-    ax.set(xscale="log", yscale="log", xlim=(900, 1.1e6), ylim=(5e-3, 1), xlabel="shots taken", ylabel="error in the present value")
+    ax.plot(n, get("plan_half_width"), color=AQUA, marker="o", ms=5, label="safe plan: guaranteed half-width (95%)")
+    ax.plot(n, get("sharp_half_width"), color=BLUE, marker="o", ms=5, label="sharp plan: guaranteed for many shots (95%)")
+    ax.text(1200, 0.0068, "no method can guarantee\na half-width in this region", color=SOFT, fontsize=8.5)
+    ax.set(xscale="log", yscale="log", xlim=(900, 1.1e6), ylim=(5e-3, 1.6), xlabel="shots taken", ylabel="error in the present value")
     ax.legend(frameon=False, loc="upper left", fontsize=8.5)
     out(fig, "more-shots")
 
