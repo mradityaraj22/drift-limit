@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from common import ROOT
 
-RESULTS = ["optimum_small", "coverage", "outside", "best_test", "more_shots", "device",
+RESULTS = ["optimum_small", "coverage", "coverage_sharp", "best_test_strong", "outside", "best_test", "more_shots", "device",
            "optimum_spread_100", "optimum_spread_10", "optimum_spread_3"]
 ENV = {**os.environ, "OMP_NUM_THREADS": "1", "VECLIB_MAXIMUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
 
@@ -41,7 +41,7 @@ def main():
     old = {n: json.loads((ROOT / "results" / f"{n}.json").read_text()) for n in RESULTS}
     run(sys.executable, "-m", "pytest", "-q")
     with ThreadPoolExecutor(3) as pool:
-        jobs = [("exp_optimum.py", "small")] + [("exp_coverage.py", p) for p in ("coverage", "outside", "best_test", "more_shots")]
+        jobs = [("exp_optimum.py", "small")] + [("exp_coverage.py", p) for p in ("coverage", "coverage_sharp", "best_test_strong", "outside", "best_test", "more_shots")]
         list(pool.map(lambda j: py(*j), jobs))
     py("exp_device.py")
     for spread in (100, 10, 3):

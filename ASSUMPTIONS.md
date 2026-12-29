@@ -42,3 +42,18 @@ Small trial runs showed that ordinary averaging loses the present value under st
 - **E:** 5 random problems, 200,000 repeats. The best test between the two devices of the proof is the likelihood ratio, by the Neyman-Pearson lemma.
 - **G:** the ground state of a 4-qubit XXZ chain (coupling 1, anisotropy 0.6, field 0.4), measured in the X, Y and Z bases. Dephasing changes by at most 2e-6 and readout error by at most 2e-7 per shot and qubit. These speeds are made up: they are not taken from a real machine.
 - **Outside the bounds:** drift 2, 5 and 10 times faster than assumed, and one sudden jump of 0.05, 0.1 or 0.2 at a random moment of the plan.
+
+## Added after a check of the proofs, before the new runs
+The check found that the limit could be proved in a stronger form, and that a shorter "sharp" interval, based on the normal distribution, should almost reach it. New tests, with new seeds:
+
+| Test | Passes if |
+| --- | --- |
+| I. The stronger limit | the best test, simulated, errs more than 5% at 97% of the limit and less than 5% at 103% of it |
+| J. Coverage of the sharp interval, drift inside the bounds | the rule of test D |
+| K. Sharp interval divided by the limit | at most 1.02 whenever the plan leaves some of the 400,000 shots unused |
+| L. The shot sampler of the simulated device | every mean within 4.5 standard errors of the formula |
+
+- **E** is still judged at the first, simpler limit, as planned. **F** now uses the stronger limit, which makes it easier to pass.
+- **I:** 5 random problems, drift bounds from 1e-5 to 1e-4, 200,000 repeats. **J:** 6 random problems, drift bounds from 2e-6 to 5e-5, 4,000 repeats, the five kinds of drift of D. **K:** the problems of C.
+- Seen before this was written: the ratio of K for four trial problems (1.002 for the three with slow drift).
+- The sharp interval needs independent shots and many of them. The safe interval needs neither.

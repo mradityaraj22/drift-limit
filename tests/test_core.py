@@ -2,8 +2,9 @@ import itertools
 
 import numpy as np
 import pytest
+from scipy.stats import binom, norm
 
-from driftlimit import best_weights, fixed_plan, floor, limit, plan
+from driftlimit import best_weights, error_of_best_test, fixed_plan, floor, limit, plan
 from driftlimit.core import _energy, _runs, z_hoeffding
 
 
@@ -61,12 +62,39 @@ def test_weights_sum_to_coefficients():
     assert p.half_width == pytest.approx(p.half_width_if(1))
 
 
-def test_limit_is_below_plan_and_ratio_bounded():
+def test_limit_constant_and_ratios():
     for delta in (0.05, 0.01):
-        c, rho = [1, 0.5], [1e-6, 5e-6]
-        lo, hi = limit(c, rho, delta=delta), floor(c, rho, delta=delta)
-        assert lo < hi
-        assert hi / lo == pytest.approx((2 * np.log(2 / delta) / np.log(1 / (4 * delta * (1 - delta)))) ** (1 / 3), rel=5e-3)
+        c, rho = [1, 0.5], [1e-7, 5e-7]
+        lo, safe = limit(c, rho, delta=delta), floor(c, rho, delta=delta)
+        assert safe / lo == pytest.approx((2 * np.log(2 / delta) / norm.isf(delta) ** 2) ** (1 / 3), rel=5e-3)
+        sharp = plan(c, rho, 400_000, delta=delta, kind="sharp").half_width
+        assert lo < sharp < 1.01 * lo
+
+
+def test_error_of_best_test_against_exact_binomial():
+    for n in (200, 201, 1000, 5001):
+        e = 1.6 / np.sqrt(n)
+        x = np.arange(n + 1)
+        exact = binom.pmf(x, n, (1 + e) / 2) @ (np.where(2 * x < n, 1, 0) + np.where(2 * x == n, 0.5, 0))
+        assert error_of_best_test(np.array([e]), np.array([n])) == pytest.approx(exact, abs=1e-3)
+
+
+def test_error_of_best_test_against_simulation():
+    rng = np.random.default_rng(13)
+    e = np.maximum(0.1 - 3e-4 * np.arange(400), 0)
+    e = e[e > 0]
+    s = np.where(rng.random((100_000, len(e))) < (1 + e) / 2, 1, -1) @ np.log((1 + e) / (1 - e))
+    assert error_of_best_test(e, np.ones(len(e))) == pytest.approx(np.mean(s < 0), abs=0.005)
+
+
+def test_sharp_without_drift_is_the_normal_interval():
+    p = plan([1, 0.5], [0, 0], 9000, kind="sharp")
+    assert p.half_width == pytest.approx(1.95996 * 1.5 / np.sqrt(9000), rel=1e-4)
+
+
+def test_tied_settings_need_few_switches():
+    p = plan([1, 2, 1, 0.5], [1e-5, 1e-5, 1e-5, 1e-6], 100_000)
+    assert p.switches == 3 and p.gap < 1e-3
 
 
 def test_more_shots_stop_helping():

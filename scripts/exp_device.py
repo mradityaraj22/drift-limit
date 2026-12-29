@@ -131,28 +131,44 @@ def one_kind(job):
             for j, m in enumerate(methods)]
 
 
+def sampler_check(rng, n=1_000_000):
+    """Largest distance, in standard errors, between sampled means and the formula."""
+    worst = 0.0
+    for _ in range(3):
+        f, e = np.repeat(rng.uniform(0, 0.3, (N, 1)), n, 1), np.repeat(rng.uniform(0, 0.1, (N, 1)), n, 1)
+        want = exact_means(f[:, :1], e[:, :1])[:, 0]
+        for j in range(3):
+            x = shots(rng, np.full(n, j), f, e)
+            worst = max(worst, abs(x.mean() - want[j]) / (x.std() / np.sqrt(n)))
+    return worst
+
+
 def main():
     c, rho = setup()
     budget = 200_000
     ours = plan(c, rho, budget)
+    sharp = plan(c, rho, budget, kind="sharp")
     mix = fixed_plan(mixed_order(np.abs(c) * np.cbrt(rho), budget), c, rho)
     even = mixed_order(np.ones(3), budget)
     even_w = (c / np.bincount(even))[even]
     even_h = 1.96 * np.sqrt(np.sum(c**2 / np.bincount(even)))
     reps = 1000
     methods = [("plan", ours.setting, ours.weight, ours.half_width),
+               ("sharp plan", sharp.setting, sharp.weight, sharp.half_width),
                ("best mixed", mix.setting, mix.weight, mix.half_width),
                ("average everything", even, even_w, even_h)]
     jobs = [(kind, 301 + j, budget, reps, methods, c) for j, kind in enumerate(("steady", "recovering", "wave"))]
     with ProcessPoolExecutor(3) as pool:
         rows = [r for part in pool.map(one_kind, jobs) for r in part]
+    sampled = sampler_check(np.random.default_rng(304))
     save("device", {
         "repeats": reps, "budget": budget, "c": c, "rho": rho, "energy_ideal": np.linalg.eigvalsh(hamiltonian())[0],
         "density_matrix_check": density_matrix_check(np.random.default_rng(300)),
-        "half_width": {"plan": ours.half_width, "best mixed": mix.half_width, "average everything": even_h},
+        "sampler_check": sampled, "sampler_pass": bool(sampled < 4.5),
+        "half_width": {"plan": ours.half_width, "sharp plan": sharp.half_width, "best mixed": mix.half_width, "average everything": even_h},
         "limit": limit(c, rho, budget), "plan_gap": ours.gap, "plan_shots_used": len(ours.weight), "plan_switches": ours.switches,
         "plan_order": ["XYZ"[i] for i in dict.fromkeys(ours.setting)],
-        "rows": rows, "pass": all(coverage_ok(r["coverage"], reps) for r in rows if r["method"] == "plan") and ours.gap <= 0.01})
+        "rows": rows, "pass": all(coverage_ok(r["coverage"], reps) for r in rows if r["method"] in ("plan", "sharp plan")) and ours.gap <= 0.01})
 
 
 if __name__ == "__main__":

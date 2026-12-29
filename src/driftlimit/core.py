@@ -6,12 +6,15 @@ sum_i c[i] * mean_i(age 0). Outcomes lie in [-1, 1].
 
 A plan gives each shot a setting and a weight. Its half-width is
     z * sqrt(sum v^2) + sum |v| * rho * age,     z = sqrt(2 log(2/delta)),
-the first part for chance (Hoeffding-Azuma) and the second for drift.
+the first part for chance (Hoeffding-Azuma) and the second for drift. This "safe" interval holds
+for any number of shots. The "sharp" interval replaces Hoeffding by the normal distribution. It
+needs independent shots and many of them, and it is the shorter one.
 """
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.optimize import brentq, minimize
+from scipy.optimize import brentq, minimize, minimize_scalar
+from scipy.stats import norm
 
 
 def z_hoeffding(delta):
@@ -147,37 +150,69 @@ def mixed_floor(c, rho, delta=0.05):
 
 
 def limit(c, rho, shots=None, delta=0.05):
-    """A half-width that NO method can promise to beat, adaptive or not (Theorem 2).
+    """A half-width that NO method can promise to beat, adaptive or not (Theorem 5).
 
-    Two devices are built that both obey the drift bounds, differ by twice this value in the
-    target, and cannot be told apart well enough by any choice of settings.
+    Two machines are built that both obey the drift bounds and differ by twice this value in the
+    target. The value is the largest found for which even the best test between them errs more
+    than delta. With few shots the error is bounded by Cauchy-Schwarz; with many it is computed.
     """
     c, rho = _check(c, rho)
+    if not 0 < delta < 0.5:
+        raise ValueError("delta must lie between 0 and 1/2")
     cg, r, _ = _groups(c, rho)
     n = _horizon(shots)
     budget = float(np.log(1 / (4 * delta * (1 - delta))))
-    lam = _solve_levels(cg, r, n, np.sqrt(budget))
 
-    def spent(s):
-        # -log(1 - e^2) summed over ages; series of closed forms is avoided, ages are summed directly
-        total = 0.0
-        for i, first, stop in _runs(s * lam, r, n):
-            if stop - first > 5_000_000:                    # smooth: midpoint sums over equal chunks
-                edges = np.linspace(first, stop, 2_000_001)
-                e = s * lam[i] - r[i] * ((edges[1:] + edges[:-1] - 1) / 2)
-                w = np.diff(edges)
-            else:
-                e, w = s * lam[i] - r[i] * np.arange(first, stop), 1.0
-            if e.max() >= 1:
-                return np.inf
-            total += float(np.sum(-np.log1p(-e * e) * w))
-        return total
+    def largest(lam, allowed):
+        lo, hi = 0.0, 1.0
+        for _ in range(60):                                 # keep the allowed end
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if allowed(mid * lam) else (lo, mid)
+        return float(cg @ (lo * lam))
 
-    lo, hi = 0.0, 1.0
-    for _ in range(80):                                     # keep the feasible end
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if spent(mid) <= budget else (lo, mid)
-    return float(cg @ (lo * lam))
+    def simple(lam):
+        e, count = _heights(lam, r, n)
+        return e.max() < 1 and float(np.sum(-np.log1p(-e * e) * count)) < budget
+
+    def computed(lam):
+        e, count = _heights(lam, r, n)
+        return e.max() < 1 and error_of_best_test(e, count) > delta
+
+    best = largest(_solve_levels(cg, r, n, np.sqrt(budget)), simple)
+    z = norm.ppf(1 - delta)
+    lam = 1.2 * _solve_levels(cg, r, n, z) if z > 0 else None
+    if lam is not None:
+        e, count = _heights(lam, r, n)
+        if e.max() <= 0.2 and count.sum() >= 200:           # smooth enough for the numerical integral
+            best = max(best, largest(lam, computed))
+    return best
+
+
+def _heights(lam, r, shots, nodes=4000):
+    """Height of the envelope at each age, with neighbouring ages grouped when there are many."""
+    e, count = [], []
+    for i, first, stop in _runs(lam, r, shots):
+        edges = np.unique(np.linspace(first, stop, min(stop - first, nodes) + 1).astype(np.int64))
+        e.append(lam[i] - r[i] * ((edges[1:] + edges[:-1] - 1) / 2))
+        count.append(np.diff(edges))
+    return (np.concatenate(e), np.concatenate(count)) if e else (np.zeros(1), np.ones(1))
+
+
+_T, _W = np.polynomial.legendre.leggauss(80)
+
+
+def error_of_best_test(e, count):
+    """Error of the likelihood-ratio test between shots with means +e and -e.
+
+    P(S < 0) + P(S = 0) / 2 for S = sum of +-1 outcomes times log((1+e)/(1-e)), by the
+    Gil-Pelaez inversion of the characteristic function. Good for many shots with small e.
+    """
+    w = np.log1p(e) - np.log1p(-e)
+    top = 8.5 / np.sqrt(np.sum(count * w * w * (1 - e * e)))
+    t = top * (_T + 1) / 2
+    tw = t[:, None] * w
+    phi = np.exp((np.log(np.cos(tw) + 1j * e * np.sin(tw)) * count).sum(1))
+    return float(0.5 - np.sum(_W * phi.imag / t) * top / 2 / np.pi)
 
 
 def best_weights(setting_by_age, c, rho, z):
@@ -221,15 +256,31 @@ def half_width(setting_by_age, v, rho, z):
     return float(z * np.sqrt(np.sum(v * v)) + np.sum(np.abs(v) * np.asarray(rho)[setting_by_age] * age))
 
 
+def _parts(setting_by_age, v, rho):
+    """Largest standard deviation and largest drift error of the estimate."""
+    return float(np.sqrt(np.sum(v * v))), half_width(setting_by_age, v, rho, 0.0)
+
+
+def sharp_half_width(sd, bias, delta):
+    """H with P(|bias + sd N| > H) = delta for a standard normal N."""
+    b = bias / sd
+    miss = lambda h: norm.sf(h - b) + norm.sf(h + b) - delta
+    return sd * brentq(miss, 0, b + norm.isf(delta / 2) + 1, xtol=1e-12)
+
+
 @dataclass(frozen=True)
 class Plan:
-    """Settings and weights in time order: entry 0 is measured first, the last entry last."""
+    """Settings and weights in time order: entry 0 is measured first, the last entry last.
+
+    floor is the shortest half-width of any safe plan. It is nan for a sharp plan.
+    """
     setting: np.ndarray
     weight: np.ndarray
     rho: np.ndarray
     delta: float
     half_width: float
     floor: float
+    kind: str = "safe"
 
     @property
     def gap(self):
@@ -251,8 +302,10 @@ class Plan:
 
     def half_width_if(self, factor):
         """Half-width if every drift bound were multiplied by factor, with the same data."""
-        z = z_hoeffding(self.delta)
-        return half_width(self.setting[::-1], self.weight[::-1], factor * self.rho, z)
+        s, v = self.setting[::-1], self.weight[::-1]
+        if self.kind == "sharp":
+            return sharp_half_width(*_parts(s, v, factor * self.rho), self.delta)
+        return half_width(s, v, factor * self.rho, z_hoeffding(self.delta))
 
 
 def _share(settings, weights, n):
@@ -266,13 +319,28 @@ def _share(settings, weights, n):
     return who[np.argsort(pos, kind="stable")][:n]
 
 
-def plan(c, rho, shots, delta=0.05):
+def plan(c, rho, shots, delta=0.05, kind="safe"):
     """The near-best plan for at most `shots` shots: slowest drift first, fastest drift last."""
     c, rho = _check(c, rho)
     shots = int(shots)
     if shots < len(c):
         raise ValueError("need at least one shot per setting")
-    z = z_hoeffding(delta)
+    if kind == "safe":
+        s, v, h, low = _plan_for(c, rho, shots, z_hoeffding(delta))
+    elif kind == "sharp":                                   # z sets the balance of chance and drift
+        size = lambda z: sharp_half_width(*_parts(*_plan_for(c, rho, shots, z)[:2], rho), delta)
+        z = minimize_scalar(size, bounds=(0.3, 4), method="bounded", options={"xatol": 1e-3}).x
+        s, v, _, _ = _plan_for(c, rho, shots, z)
+        h, low = sharp_half_width(*_parts(s, v, rho), delta), np.nan
+    else:
+        raise ValueError("kind must be 'safe' or 'sharp'")
+    used = np.flatnonzero(v)[-1] + 1
+    s, v = s[:used], v[:used]
+    return Plan(s[::-1].copy(), v[::-1].copy(), rho, delta, h, low, kind)
+
+
+def _plan_for(c, rho, shots, z):
+    """Order and weights that make z * sd + bias small, that value, and a lower bound on it."""
     cg, r, _ = _groups(c, rho)
     low = float(cg @ _solve_levels(cg, r, shots, z))
     best = (np.inf, None, None)
@@ -284,9 +352,7 @@ def plan(c, rho, shots, delta=0.05):
         if best[0] <= low * (1 + 1e-4):
             break
     h, s, v = best
-    used = np.flatnonzero(v)[-1] + 1
-    s, v = s[:used], v[:used]
-    return Plan(s[::-1].copy(), v[::-1].copy(), rho, delta, h, low)
+    return s, v, h, low
 
 
 def _order(c, rho, shots, z):
@@ -295,8 +361,11 @@ def _order(c, rho, shots, z):
     lam = _solve_levels(cg, r, shots, z)
     s = np.empty(0, int)
     for g, first, stop in _runs(lam, r, shots):
-        members = np.flatnonzero(inv == g)
-        s = np.concatenate([s, _share(members, np.abs(c[members]), stop - first)])
+        members = np.flatnonzero(inv == g)                  # tied settings: one block each, cut by weight
+        height = np.cumsum(lam[g] - r[g] * np.arange(first, stop))
+        cuts = np.cumsum(np.abs(c[members])) / np.abs(c[members]).sum() * height[-1]
+        block = np.minimum(np.searchsorted(cuts, height - 1e-12 * height[-1]), len(members) - 1)
+        s = np.concatenate([s, members[block]])
     if len(s) < shots:                                      # older shots than these have no use
         s = np.concatenate([s, np.full(min(shots - len(s), len(c)), s[-1])])
     missing = [i for i in range(len(c)) if i not in s]      # only for very small plans

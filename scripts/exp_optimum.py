@@ -54,7 +54,9 @@ def one_problem(problem):
     k, shots = len(c), 400_000
     p = plan(c, rho, shots)
     mixed = fixed_plan(mixed_order(np.abs(c) * np.cbrt(rho), shots), c, rho).half_width
+    sharp = plan(c, rho, shots, kind="sharp")
     return {"k": k, "plan": p.half_width, "floor": p.floor, "limit": limit(c, rho, shots),
+            "sharp": sharp.half_width, "sharp_shots_used": len(sharp.weight),
             "mixed": mixed, "mixed_formula": mixed_floor(c, rho),
             "window_equal": window_plan(mixed_order(np.ones(k), shots), c, rho),
             "min_shots": int(np.bincount(p.setting, minlength=k).min()),
@@ -68,11 +70,17 @@ def many_problems(spread, count, seed):
         rows = list(pool.map(one_problem, problems, chunksize=5))
     a = {key: np.array([r[key] for r in rows]) for key in rows[0]}
     big = a["min_shots"] >= 100
+    spare = a["sharp_shots_used"] < 400_000
     gain, gain_w = 1 - a["plan"] / a["mixed"], 1 - a["plan"] / a["window_equal"]
     q = lambda x: dict(zip(("p10", "median", "p90"), np.quantile(x, [0.1, 0.5, 0.9])))
     return {"spread": spread, "problems": count,
             "largest_gap": (a["plan"] / a["floor"] - 1)[big].max(), "problems_with_100_shots_per_setting": int(big.sum()),
             "largest_plan_over_limit": (a["plan"] / a["limit"]).max(),
+            "problems_with_unused_shots": int(spare.sum()),
+            "largest_sharp_over_limit": (a["sharp"] / a["limit"])[spare].max(),
+            "largest_sharp_over_limit_all": (a["sharp"] / a["limit"]).max(),
+            "share_gaining_under_10_percent": np.mean(gain < 0.1),
+            "gain_over_mixed_median_two_settings": np.median(gain[a["k"] == 2]),
             "gain_over_mixed": q(gain), "gain_over_equal_window": q(gain_w),
             "smallest_gain_over_mixed": gain.min(), "largest_gain_over_mixed": gain.max(),
             "slower_drift_mixed_would_need_median": np.median(1 - (a["plan"] / a["mixed"]) ** 3),
