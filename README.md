@@ -12,7 +12,6 @@ A quantum computer is read by repeating a measurement and averaging. While that 
 - **There is a limit that more shots cannot beat.** I prove it for every method that measures one setting per shot, even one that decides as it goes.
 - **To be twice as accurate, the machine must be eight times steadier.** In this model the limit grows with the cube root of the drift speed.
 - **A simple plan almost reaches it.** Measure what drifts slowly first and what drifts fast last, trust recent shots more, ignore the oldest. For slow drift, and with more independent shots than the plan needs, its 95% interval is within 0.2% of the limit, for any number of settings.
-
 - **It held up on a real qubit.** I replayed it on eight hours of published data from a trapped-ion qubit, with the rules fixed before I opened the outcomes. 98.4% of its reports agreed, within the allowed difference, with what the qubit did next. For ordinary averaging it was 28.7%, or 39.6% with the same allowance.
 
 ![Real data: the qubit drifts, and averaging more rounds makes the answer worse](docs/hardware.png)
@@ -70,7 +69,7 @@ It runs every test, repeats every experiment, rebuilds every number, figure and 
 | `src/driftlimit/core.py` | the plan, the interval and the limit |
 | `scripts/` | one script per experiment |
 | `results/` | every number, as JSON |
-| `data/` | the outcomes of the real qubit, from Proctor and others |
+| `data/` | the outcomes of the real qubit, from Proctor and others. `scripts/recheck_hardware.py` checks them against the original archive |
 | `DEFENCE.md` | the project in simple words, and hard questions |
 
 ## Licence
