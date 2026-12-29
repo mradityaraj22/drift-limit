@@ -4,7 +4,7 @@ import json
 import numpy as np
 from common import ROOT
 from scipy.optimize import minimize_scalar
-from scipy.stats import norm
+from scipy.stats import binomtest, norm
 
 from driftlimit.core import sharp_half_width, z_hoeffding
 
@@ -95,6 +95,47 @@ def main():
         "HwSumCov": pct(six["coverage"]), "HwSumUsual": pct(six["usual_coverage"]), "HwFourteenCov": pct(everyone["coverage"]), "HwFourteenUsual": pct(everyone["usual_coverage"]),
         "HwDryM": dry["M"]["True"], "HwDryRuns": dry["M"]["True"] + dry["M"]["False"], "HwDryOFail": dry["O"]["False"],
     })
+    ci = lambda rate, n: "{:.1f} to {:.1f}\\%".format(*(100 * x for x in binomtest(round(rate * n), n).proportion_ci(method="exact")))
+    worst = [r for r in covs["rows"] if r["drift"] == "worst direction"]
+    low, sharp_low = (min(d["rows"], key=lambda r: r["coverage"]) for d in (cov, covs))
+    pooled = float(np.mean([r["coverage"] for r in worst]))
+    idle, cal, dead, few = load("idle"), load("calibration"), load("dead_time"), load("small_plans")
+    runs = [idle["ramsey"], idle["run_1"], idle["run_2_stabilised"]]
+    steady = cal["steady stretch"]
+    allowed = [r["allowed"] for run in runs[1:] for r in run["single"]]
+    macros.update({
+        "LowCovCI": ci(low["coverage"], low["repeats"]), "SharpLowCovCI": ci(sharp_low["coverage"], sharp_low["repeats"]),
+        "SharpWorstRows": len(worst), "SharpWorstCov": pct(pooled), "SharpWorstCI": ci(pooled, sum(r["repeats"] for r in worst)),
+        "SmallProbs": few["problems"], "SmallSearch": pct(few["largest_excess"]["small_plan"], 2),
+        "DeadProbs": dead["problems"], "DeadGainNone": pct(dead["median_gain_over_taking_turns"]["0"], 0),
+        "DeadGainMid": pct(dead["median_gain_over_taking_turns"]["1000"], 0), "DeadGainHigh": pct(dead["median_gain_over_taking_turns"]["5000"], 0),
+        "DeadLossMid": pct(dead["median_loss_to_dead_time"]["1000"], 0), "DeadLossHigh": pct(dead["median_loss_to_dead_time"]["5000"], 0),
+        "CalReps": f"{steady['repeats']:,}".replace(",", "{,}"), "CalHeld": pct(steady["all_bounds_large_enough"]), "CalCov": pct(steady["coverage"]),
+        "CalPrice": pct(steady["median_extra_width"], 0), "CalHidden": pct(1 - cal["hidden"]["all_bounds_large_enough"]),
+        "HwSeparate": round(sum(r["reports"] * 25 / (r["rounds_used"] + 50) for r in hw["single"] if r["clear_drift"])),
+        "IdHoursA": "5.4", "IdHoursB": "40", "IdCircA": runs[1]["circuits"], "IdCircB": runs[2]["circuits"],
+        "IdAgreeA": pct(runs[1]["agree"]), "IdAgreeB": pct(runs[2]["agree"]),
+        "IdSameA": pct(runs[1]["averaging_agrees_same_allowance"]), "IdSameB": pct(runs[2]["averaging_agrees_same_allowance"]),
+        "IdAllowLow": f"{min(allowed):.2f}", "IdAllowHigh": f"{max(allowed):.2f}",
+        **{f"IdLong{who}{ab}": f"{run['single'][11][key]:.2f}" for ab, run in zip("AB", runs[1:]) for who, key in (("Avg", "rms_everything"), ("Plan", "rms_plan"))},
+        "IdKalman": pct(runs[0]["rivals"]["Kalman_agrees"]),
+    })
+    r2 = lambda key: [f"{run['rivals']['rms'][key]:.3f}" for run in runs]
+    span = lambda run: "$\\pm${:.2f} to {:.2f}".format(*(f(r["allowed"] for r in run["single"]) for f in (min, max)))
+    table = [("", ["Ramsey, drifting", "Run 1, drifting", "Run 2, stabilised"]), None,
+             ("Circuits, time steps", [f"{run['circuits']}, {run['slots']:,}".replace(",", "{,}").replace("{,} ", ", ") for run in runs]),
+             ("Reports (separate windows)", [f"{run['reports']} ({run['separate_windows']:.0f})" for run in runs]),
+             ("Plan agrees, one circuit at a time", [pct(run["agree"]) for run in runs]),
+             ("Averaging agrees, same allowance", [pct(run["averaging_agrees_same_allowance"]) for run in runs]),
+             ("Allowed difference", [span(run) for run in runs]), None,
+             ("Error: plan", r2("plan"))] + [(f"Error: {name}", r2(name)) for name in (
+                 "average everything", "tuned window", "tuned forgetting", "tuned trend", "adaptive window", "Kalman filter")] + [
+             ("Noise of the comparison itself", [f"{run['rivals']['noise_of_comparison']:.3f}" for run in runs]), None,
+             ("Kalman interval agrees", [pct(run["rivals"]["Kalman_agrees"]) for run in runs]),
+             ("Plan agrees, same target", [pct(run["rivals"]["plan_agrees"]) for run in runs]),
+             ("Allowed: Kalman, plan", [f"$\\pm${run['rivals']['Kalman_allowed']:.2f}, $\\pm${run['rivals']['allowed']:.2f}" for run in runs])]
+    (gen / "runs.tex").write_text("\\begin{tabular}{@{}lrrr@{}}\\toprule\n" + "".join(
+        "\\midrule\n" if t is None else f"{t[0]} & {' & '.join(t[1])} \\\\\n" for t in table) + "\\bottomrule\n\\end{tabular}\n")
     when = out["jump_of_0.2_by_time"]
     for name, row in zip("ABC", (when[0], when[2], when[3])):
         macros[f"JumpWhen{name}"], macros[f"JumpCov{name}"] = pct(row["newest_share_after_jump"], 0), pct(row["coverage"], 0)
@@ -129,6 +170,12 @@ def main():
         ("M", "Real qubit: agreement with the next rounds", r"at least 90\%", macros["HwCov"], hw["M"]["pass"]),
         ("N", "Real qubit: averaging every round is worse", r"clearly larger error", f"{macros['HwAllErr']} against {macros['HwErr']}", hw["N"]["pass"]),
         ("O", "Real qubit: bounds from the first half hold later", "none broken", "none of 14 broken", hw["O"]["pass"]),
+        ("P", "Bounds from a calibration", r"99\%, 95\%, price 50\%", f"{macros['CalHeld']}, {macros['CalCov']}, {macros['CalPrice']}", cal["pass"]),
+        ("Q", "Lost time at each change", "bound kept, gain grows", f"kept, {macros['DeadGainNone']} to {macros['DeadGainMid']}", dead["pass"]),
+        ("R", "Searched plan, 6 to 10 shots", r"within 1\%", f"within {macros['SmallSearch']}", few["pass"]),
+        ("S", "Runs 1, 2: agreement with the next outcomes", r"at least 90\%", f"{macros['IdAgreeA']}, {macros['IdAgreeB']}", idle["S"]["pass"]),
+        ("T", "Run 1, drifting: averaging all is worse", "clearly larger error", f"{macros['IdLongAvgA']} against {macros['IdLongPlanA']}", idle["T"]["pass"]),
+        ("U", "Run 2, stabilised: it is not worse", "not clearly larger", f"{macros['IdLongAvgB']} against {macros['IdLongPlanB']}", idle["U"]["pass"]),
     ]
     (gen / "tests.tex").write_text(table(" & Test & Pass mark & Result & ",
                                          "".join(f"{a} & {b} & {c} & {d} & {ok(e)} \\\\\n" for a, b, c, d, e in lines)))

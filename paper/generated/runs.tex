@@ -1,0 +1,23 @@
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & Ramsey, drifting & Run 1, drifting & Run 2, stabilised \\
+\midrule
+Circuits, time steps & 14, 6{,}000 & 12, 2{,}400 & 15, 2{,}624 \\
+Reports (separate windows) & 1616 (317) & 515 (92) & 718 (136) \\
+Plan agrees, one circuit at a time & 99.3\% & 99.8\% & 97.5\% \\
+Averaging agrees, same allowance & 80.9\% & 93.0\% & 99.6\% \\
+Allowed difference & $\pm$0.50 to 0.71 & $\pm$0.46 to 0.59 & $\pm$0.47 to 0.57 \\
+\midrule
+Error: plan & 0.120 & 0.124 & 0.135 \\
+Error: average everything & 0.395 & 0.047 & 0.037 \\
+Error: tuned window & 0.137 & 0.055 & 0.039 \\
+Error: tuned forgetting & 0.161 & 0.051 & 0.039 \\
+Error: tuned trend & 0.090 & 0.105 & 0.075 \\
+Error: adaptive window & 0.192 & 0.064 & 0.039 \\
+Error: Kalman filter & 0.127 & 0.060 & 0.041 \\
+Noise of the comparison itself & 0.057 & 0.038 & 0.036 \\
+\midrule
+Kalman interval agrees & 82.8\% & 93.0\% & 100.0\% \\
+Plan agrees, same target & 100.0\% & 100.0\% & 100.0\% \\
+Allowed: Kalman, plan & $\pm$0.18, $\pm$0.51 & $\pm$0.12, $\pm$0.43 & $\pm$0.09, $\pm$0.45 \\
+\bottomrule
+\end{tabular}

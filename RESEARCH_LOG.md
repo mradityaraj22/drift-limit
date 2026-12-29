@@ -46,3 +46,12 @@ No theorem was false, but several sentences were wrong or too strong, and a clos
 - Added after the test, and marked so: the curve of error against the number of rounds, and a control with the outcomes shuffled in time. With the drift destroyed, averaging every round is fine again (0.059, which is the noise of the comparison).
 - Also added after the test: is the plan only better because its interval is wide (0.30 to 0.65)? No. With the same allowance averaging every round agrees 39.6% of the time.
 - **Not shown:** a gain in actual error from the best order (6%, one short run). There is one pause of 54 seconds in the data, which counting in rounds ignores.
+
+## 29 December 2026: revision after a reader's comments
+- The repository was made public (cb240a7) before this revision.
+- Added: Proposition 9 (drift bound from calibration), Corollary 10 (time lost at each change), `small_plan`, two more real runs, six rival methods, a table of the closest work, confidence intervals for the simulated coverage. Rules committed first (99766dd). Tests P to U passed.
+- **The rivals win on calm machines.** On runs 1 and 2 averaging everything had errors of 0.047 and 0.037, my plan 0.124 and 0.135. On the drifting Ramsey run a straight-line trend had 0.090, my plan 0.120. I had seen this in the invented runs and written it down as my expectation.
+- **Test S is weak.** The allowed differences are 0.46 to 0.59, and averaging everything with the same allowance agreed 93.0% and 99.6% of the time.
+- Found before the data was opened: my first rule for the signs of the idle circuits forgot to subtract the value at zero phase and would have picked the wrong circuits. Printing the table of signs showed it.
+- New papers read or checked for the comparison: Mazzetto and Upfal 2023, Low 1997, Bhardwaj and others 2026, Majumder and others 2020 (details checked with arXiv and Crossref, abstracts read).
+- A separate program (`scripts/recheck_idle.py`), reading the original archive, using none of the project's code and finding the signs in another way, gave the same results for tests S, T and U: 99.8% of 515 and 97.5% of 718 reports.

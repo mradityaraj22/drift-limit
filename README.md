@@ -12,7 +12,9 @@ A quantum computer is read by repeating a measurement and averaging. While that 
 - **There is a limit that more shots cannot beat.** I prove it for every method that measures one setting per shot, even one that decides as it goes.
 - **To be twice as accurate, the machine must be eight times steadier.** In this model the limit grows with the cube root of the drift speed.
 - **A simple plan almost reaches it.** Measure what drifts slowly first and what drifts fast last, trust recent shots more, ignore the oldest. For slow drift, and with more independent shots than the plan needs, its 95% interval is within 0.2% of the limit, for any number of settings.
-- **It held up on a real qubit.** I replayed it on eight hours of published data from a trapped-ion qubit, with the rules fixed before I opened the outcomes. 98.4% of its reports agreed, within the allowed difference, with what the qubit did next. For ordinary averaging it was 28.7%, or 39.6% with the same allowance.
+- **On a drifting real qubit it kept its promise.** I replayed it on eight hours of published data from a trapped-ion qubit, with the rules fixed before I opened the outcomes. 98.4% of its reports agreed, within the allowed difference, with what the qubit did next. For ordinary averaging it was 28.7%, or 39.6% with the same allowance.
+- **On a calm machine, simply average.** Two more real runs show the price of a guarantee: the intervals are wide, and simple averaging had less than half the typical error of my plan.
+- **The drift speed can be measured first,** with a stated confidence, if the calibration shows the drift at its top speed. In simulation this makes the interval 27% longer than knowing the speed.
 
 ![Real data: the qubit drifts, and averaging more rounds makes the answer worse](docs/hardware.png)
 
@@ -36,10 +38,15 @@ The pass marks were committed before the experiments, in [ASSUMPTIONS.md](ASSUMP
 | Real trapped-ion qubit: reports that agree with the next 50 rounds | 98.4% (mark 90%). Ordinary averaging: 28.7%, with the same allowance 39.6% |
 | Real qubit: averaging every round against the plan | error 0.44 against 0.10 |
 | Real qubit: gain from the right order | the guaranteed interval is 20% shorter, but the actual error only 6% smaller. **Not confirmed** by this short run |
+| Two more real runs, bounds measured with 99% confidence | 99.8% and 97.5% agree (mark 90%), but **a weak test**: the allowed differences are 0.46 to 0.59 on a scale from -1 to 1 |
+| Typical error on these two runs | **simple averaging wins**: 0.05 and 0.04, my plan 0.12 and 0.13 |
+| Six rival methods on the drifting run | my plan 0.12. A straight-line trend is better (0.09), averaging everything much worse (0.39). A Kalman filter's intervals agree only 82.8% of the time |
+| Time lost at each change of setting | gain over taking the settings in turn grows from 10% (none lost) to 17% (1,000 shots lost) |
+| 6 to 10 shots | a search gets within 0.02% of the best order. The normal plan can be 15% worse |
 | Drift twice as fast as assumed | **the promise breaks**: 91% instead of 95%, and almost 0% at five times |
 | A sudden jump just before the report | **the promise breaks completely**: 0% |
 
-**The real data is one published run on one qubit, replayed.** I have not run a quantum computer myself. Everything else is mathematics and simulation. The drift bound has to come from outside, and the method does not notice when it is wrong. All failures are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
+**The real data are three published runs of trapped-ion qubits from one laboratory, replayed.** I have not run a quantum computer myself, and no other kind of machine was tested. Everything else is mathematics and simulation. The drift bound has to come from outside, and the method does not notice when it is wrong. All failures are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 
 ## Use it
 ```python
@@ -52,7 +59,7 @@ p.half_width    # the guaranteed 95% half-width, known before measuring
 p.interval(outcomes)                              # after measuring
 limit(c=[1.0, 0.6, 0.3], rho=[5e-6, 2e-7, 1e-6])  # nobody can guarantee less
 ```
-`plan(..., kind="sharp")` gives the shorter interval. Use it only with many independent shots.
+`plan(..., kind="sharp")` gives the shorter interval. Use it only with many independent shots. `drift_bound(outcomes, block)` measures a drift bound from calibration data, and `small_plan(...)` is better for up to about 30 shots.
 
 ## Rebuild everything
 Needs [uv](https://docs.astral.sh/uv/), and LaTeX with `latexmk` for the PDF.
@@ -60,7 +67,7 @@ Needs [uv](https://docs.astral.sh/uv/), and LaTeX with `latexmk` for the PDF.
 uv sync
 uv run python scripts/reproduce.py
 ```
-It runs every test, repeats every experiment, rebuilds every number, figure and the paper, and compares the results with those stored here. Allow about 10 minutes.
+It runs every test, repeats every experiment, rebuilds every number, figure and the paper, and compares the results with those stored here. Allow about 15 minutes.
 
 ## Where things are
 | Path | What |
@@ -69,8 +76,8 @@ It runs every test, repeats every experiment, rebuilds every number, figure and 
 | `src/driftlimit/core.py` | the plan, the interval and the limit |
 | `scripts/` | one script per experiment |
 | `results/` | every number, as JSON |
-| `data/` | the outcomes of the real qubit, from Proctor and others. `scripts/recheck_hardware.py` checks them against the original archive |
+| `data/` | the outcomes of the real qubits, from Proctor and others. `scripts/recheck_hardware.py` and `scripts/recheck_idle.py` check them against the original archive |
 | `DEFENCE.md` | the project in simple words, and hard questions |
 
 ## Licence
-Code: MIT, see [LICENSE](LICENSE). The paper: (c) 2026 Aditya Raj. The file in `data/` comes from [Proctor and others (2020)](https://doi.org/10.5281/zenodo.4033077), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); I kept only the Ramsey outcomes and changed the format.
+Code: MIT, see [LICENSE](LICENSE). The paper: (c) 2026 Aditya Raj. The files in `data/` come from [Proctor and others (2020)](https://doi.org/10.5281/zenodo.4033077), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); I kept only the Ramsey and idle circuits and changed the format.

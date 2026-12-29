@@ -23,9 +23,15 @@ I build two imaginary machines. Both obey the drift bound. Their present values 
 
 **Real drift jumps. Is your model realistic?** Not for jumps. A jump of 0.1 or 0.2 at a random moment leaves 84 to 87%, and a jump of 0.2 just before the report leaves 0%. A steady bound is a model, not a fact.
 
-**Did you use a quantum computer?** Not myself. I used published outcomes from a real trapped-ion qubit (Proctor and others, 2020), 14 circuits over eight hours. The rest is mathematics and simulation.
+**Did you use a quantum computer?** Not myself. I used three published runs of trapped-ion qubits from one laboratory (Proctor and others, 2020). The rest is mathematics and simulation.
 
 **How can you test on real data when the true value is unknown?** I compare each report with what the qubit did in the next 50 rounds, and allow for the noise and drift of those rounds. I fixed the rules before opening the outcomes. My reports agreed 98.4% of the time, ordinary averaging 28.7%. My allowed differences are wide (0.30 to 0.65 on a scale from -1 to 1), so I also gave averaging the same allowance: 39.6%.
+
+**Does your method beat the usual ones?** Not always. On the drifting run it beats averaging everything by far, but a straight-line trend had a smaller typical error. On two calmer runs simple averaging had less than half my error. My plan makes the *guaranteed* error small, and it has to allow for drift that the calibration cannot exclude. If you only want a small typical error on a calm machine, average.
+
+**How would anyone know the drift bound?** Measure it first. Proposition 9 turns calibration data into a bound with, say, 99% confidence. It only works if the calibration shows the drift at its top speed. A machine that speeds up later cannot be caught by any earlier data. A bound that is twice too large costs only 26%, because of the cube root.
+
+**The agreement on runs 1 and 2 is almost 100%. Is that impressive?** No. The allowed differences there are about half of the largest outcome, so the test is easy. It shows that the promise was kept, not that the interval is useful for such short runs.
 
 **Is averaging eight hours a fair opponent?** It is the extreme case. A plain average of about the last 100 rounds is almost as good as my plan, but you only learn that length afterwards. My plan calculates it in advance, with a guarantee. The better order made the guaranteed interval 20% shorter, but this run is too short to show a gain in the actual error.
 
