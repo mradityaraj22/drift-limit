@@ -23,7 +23,11 @@ I build two imaginary machines. Both obey the drift bound. Their present values 
 
 **Real drift jumps. Is your model realistic?** Not for jumps. A jump of 0.1 or 0.2 at a random moment leaves 84 to 87%, and a jump of 0.2 just before the report leaves 0%. A steady bound is a model, not a fact.
 
-**Did you use a quantum computer?** No. This is mathematics and simulation.
+**Did you use a quantum computer?** Not myself. I used published outcomes from a real trapped-ion qubit (Proctor and others, 2020), 14 circuits over eight hours. The rest is mathematics and simulation.
+
+**How can you test on real data when the true value is unknown?** I compare each report with what the qubit did in the next 50 rounds, and allow for the noise and drift of those rounds. I fixed the rules before opening the outcomes. My reports agreed 98.4% of the time, ordinary averaging 28.7%. My allowed differences are wide (0.30 to 0.65 on a scale from -1 to 1), so I also gave averaging the same allowance: 39.6%.
+
+**Is averaging eight hours a fair opponent?** It is the extreme case. A plain average of about the last 100 rounds is almost as good as my plan, but you only learn that length afterwards. My plan calculates it in advance, with a guarantee. The better order made the guaranteed interval 20% shorter, but this run is too short to show a gain in the actual error.
 
 **The order gains only 14%?** Yes, in the median, when the drift speeds are very different, and less otherwise. The main result is the limit, not the gain.
 

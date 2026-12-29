@@ -53,8 +53,8 @@
    "M": true,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 3,
@@ -93,8 +93,8 @@
    "M": true,
    "N": null,
    "O": false,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 3,
@@ -118,13 +118,13 @@
   },
   {
    "drifting": 0,
-   "coverage": NaN,
-   "usual_coverage": NaN,
+   "coverage": null,
+   "usual_coverage": null,
    "M": null,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 4,
@@ -143,18 +143,18 @@
    "M": true,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 0,
-   "coverage": NaN,
-   "usual_coverage": NaN,
+   "coverage": null,
+   "usual_coverage": null,
    "M": null,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 4,
@@ -173,18 +173,18 @@
    "M": true,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 0,
-   "coverage": NaN,
-   "usual_coverage": NaN,
+   "coverage": null,
+   "usual_coverage": null,
    "M": null,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 3,
@@ -218,13 +218,13 @@
   },
   {
    "drifting": 0,
-   "coverage": NaN,
-   "usual_coverage": NaN,
+   "coverage": null,
+   "usual_coverage": null,
    "M": null,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 1,
@@ -233,8 +233,8 @@
    "M": true,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 4,
@@ -293,8 +293,8 @@
    "M": true,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 4,
@@ -328,13 +328,13 @@
   },
   {
    "drifting": 0,
-   "coverage": NaN,
-   "usual_coverage": NaN,
+   "coverage": null,
+   "usual_coverage": null,
    "M": null,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 2,
@@ -433,8 +433,8 @@
    "M": true,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 3,
@@ -473,8 +473,8 @@
    "M": true,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 2,
@@ -498,23 +498,23 @@
   },
   {
    "drifting": 0,
-   "coverage": NaN,
-   "usual_coverage": NaN,
+   "coverage": null,
+   "usual_coverage": null,
    "M": null,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 0,
-   "coverage": NaN,
-   "usual_coverage": NaN,
+   "coverage": null,
+   "usual_coverage": null,
    "M": null,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 4,
@@ -573,8 +573,8 @@
    "M": true,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   },
   {
    "drifting": 4,
@@ -613,8 +613,8 @@
    "M": false,
    "N": null,
    "O": true,
-   "rms_plan": NaN,
-   "rms_all": NaN
+   "rms_plan": null,
+   "rms_all": null
   }
  ]
 }

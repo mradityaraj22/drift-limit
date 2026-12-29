@@ -102,8 +102,29 @@ def gains():
     out(fig, "gains")
 
 
+def hardware():
+    d, w = load("hardware"), load("hardware_windows")
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(6.3, 2.9), layout="constrained")
+    for (n, m), col, lab in zip(w["blocks"].items(), (AQUA, BLUE, ORANGE), ("16 idle steps", "1,024 steps", "8,192 steps")):
+        ax.plot((np.arange(len(m)) + 0.5) * 100 * w["seconds_per_round"] / 3600, m, color=col, lw=1.6, label=lab)
+    ax.axvline(3000 * w["seconds_per_round"] / 3600, color=SOFT, lw=0.8, ls=(0, (4, 3)))
+    ax.set(xlabel="hours", ylabel="average outcome (100 rounds)", ylim=(-1, 1.75), yticks=[-1, -0.5, 0, 0.5, 1])
+    ax.legend(frameon=False, loc="upper left", fontsize=8)
+    s = d["sum_drifting"]
+    n, e = [r["rounds"] for r in w["rows"]], [r["rms"] for r in w["rows"]]
+    bx.axhspan(0, s["noise_of_comparison"], color="#ececec", lw=0)
+    bx.plot(n, e, color=ORANGE, marker="o", ms=5, label="plain average of the last n rounds")
+    bx.plot(s["rounds_used"], s["rms"]["sharp plan"], "D", color=BLUE, ms=7, mec="white", mew=1, label="my plan", zorder=5)
+    bx.text(13, s["noise_of_comparison"] * 0.3, "noise of the comparison itself", color=SOFT, fontsize=7.5)
+    bx.annotate("every\nround", (n[-1], e[-1]), xytext=(0, -7), textcoords="offset points", ha="center", va="top", fontsize=8)
+    bx.set(xscale="log", xlim=(10, 9000), ylim=(0, 0.65), xlabel="rounds used (n)", ylabel="error against the next 50 rounds")
+    bx.legend(frameon=False, loc="upper left", fontsize=8)
+    out(fig, "hardware")
+
+
 if __name__ == "__main__":
     (ROOT / "docs").mkdir(exist_ok=True)
+    hardware()
     more_shots()
     order()
     gains()

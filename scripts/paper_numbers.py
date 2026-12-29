@@ -77,6 +77,24 @@ def main():
         "OutTwo": pct(out["rows"][1]["coverage"], 0), "OutFive": pct(out["rows"][2]["coverage"]),
         "OutJumpA": pct(out["rows"][5]["coverage"], 0), "OutJumpB": pct(out["rows"][6]["coverage"], 0),
     }
+    hw, win, dry = load("hardware"), load("hardware_windows"), load("hardware_dry")
+    six, everyone = hw["sum_drifting"], hw["sum_all"]
+    best_window = min(win["rows"], key=lambda r: r["rms"])
+    speeds = [r["rho"] for r in hw["single"] if r["clear_drift"]]
+    macros.update({
+        "HwDrifting": hw["circuits_with_clear_drift"], "HwReports": hw["M"]["reports"], "HwCov": pct(hw["M"]["coverage"]),
+        "HwUsual": pct(hw["M"]["usual_coverage"]), "HwLowCov": pct(min(r["coverage"] for r in hw["single"] if r["clear_drift"])),
+        "HwSame": pct(sum(r["usual_coverage_same_allowance"] * r["reports"] for r in hw["single"] if r["clear_drift"]) / hw["M"]["reports"]),
+        "HwAllowLow": f"{min(r['allowed'] for r in hw['single'] if r['clear_drift']):.2f}", "HwAllowHigh": f"{max(r['allowed'] for r in hw['single'] if r['clear_drift']):.2f}",
+        "HwSlow": tex(min(speeds)), "HwFast": tex(max(speeds)), "HwSpread": f"{max(speeds) / min(speeds):.0f}",
+        "HwErr": f"{six['rms']['sharp plan']:.2f}", "HwAllErr": f"{six['rms']['average everything']:.2f}", "HwNoise": f"{six['noise_of_comparison']:.2f}",
+        "HwWindow": best_window["rounds"], "HwWindowErr": f"{best_window['rms']:.2f}", "HwShuffled": f"{win['shuffled_everything']:.2f}",
+        "HwRounds": six["rounds_used"], "HwHalf": f"{six['half_width']['sharp plan']:.2f}", "HwOverLimit": pct(six["half_width"]["sharp plan"] / six["half_width"]["limit"] - 1, 0),
+        "HwOrder": pct(1 - six["half_width"]["safe plan"] / six["half_width"]["best mixed"], 0),
+        "HwOrderErr": pct(1 - six["rms"]["safe plan"] / six["rms"]["best mixed"], 0),
+        "HwSumCov": pct(six["coverage"]), "HwSumUsual": pct(six["usual_coverage"]), "HwFourteenCov": pct(everyone["coverage"]), "HwFourteenUsual": pct(everyone["usual_coverage"]),
+        "HwDryM": dry["M"]["True"], "HwDryRuns": dry["M"]["True"] + dry["M"]["False"], "HwDryOFail": dry["O"]["False"],
+    })
     when = out["jump_of_0.2_by_time"]
     for name, row in zip("ABC", (when[0], when[2], when[3])):
         macros[f"JumpWhen{name}"], macros[f"JumpCov{name}"] = pct(row["newest_share_after_jump"], 0), pct(row["coverage"], 0)
@@ -108,6 +126,9 @@ def main():
         ("J", "Coverage of the sharp interval", r"95\%, less 3 st.\ errors", f"lowest {macros['SharpLowCov']}", covs["pass"]),
         ("K", "Sharp plan divided by limit, unused shots left", "at most 1.02", f"at most {1 + max(d['largest_sharp_over_limit'] for d in spread.values()) - 1:.4f}", max(d["largest_sharp_over_limit"] for d in spread.values()) <= 1.02),
         ("L", "Sampler of the simulated device", "4.5 standard errors", f"{macros['SamplerSE']} or less", dev["sampler_pass"]),
+        ("M", "Real qubit: agreement with the next rounds", r"at least 90\%", macros["HwCov"], hw["M"]["pass"]),
+        ("N", "Real qubit: averaging every round is worse", r"clearly larger error", f"{macros['HwAllErr']} against {macros['HwErr']}", hw["N"]["pass"]),
+        ("O", "Real qubit: bounds from the first half hold later", "none broken", "none of 14 broken", hw["O"]["pass"]),
     ]
     (gen / "tests.tex").write_text(table(" & Test & Pass mark & Result & ",
                                          "".join(f"{a} & {b} & {c} & {d} & {ok(e)} \\\\\n" for a, b, c, d, e in lines)))

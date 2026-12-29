@@ -26,7 +26,7 @@ def main(path):
     with open(path, "rb") as f:
         assert hashlib.file_digest(f, "md5").hexdigest() == MD5, "not the expected archive"
     text = zipfile.ZipFile(path).read(INSIDE).decode()
-    assert "Outcomes = 0, 1" in text
+    assert "Outcomes = 1, 0" in text                        # swapping the two labels would change no test
     lines, starts = [], []
     for block in text.split("\n\n"):
         rows = [r for r in block.strip().splitlines() if r and not r.startswith("#")]

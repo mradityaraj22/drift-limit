@@ -37,3 +37,12 @@ No theorem was false, but several sentences were wrong or too strong, and a clos
 - The new limit, the sharp interval and both ratios held up.
 - **Corrected:** "many shots" was the wrong condition for the 0.2%: there must be more shots than the plan uses, or the gap can be 19%. The sharp interval needs an error rate below 1/2. The earlier result of Juditsky and Nemirovski is within a known factor, not matching. The credit in the first entry above is worded too strongly in that respect.
 - **Closed a gap:** a bound on the loss from rounding shared shots (Corollary 3 in the paper), with a unit test.
+
+## 29 December 2026: real hardware
+- Downloaded the archive of Proctor and others (checksum correct). Rules, code and a trial on 60 invented runs were committed (1b86106) before the outcomes were opened.
+- The first attempt to read the file stopped: I expected the header "0, 1" and it says "1, 0". Only this check was changed. Swapping the labels changes no test.
+- **All three tests passed.** M: 98.4% of 628 reports agreed with the next 50 rounds (mark 90%), the usual interval 28.7%. N: averaging every round is clearly worse. O: no bound from the first half was broken in the second.
+- A separate program (`scripts/recheck_hardware.py`), reading the original archive and using none of the project's code, gave 97.4% and 28.7% (its reports start at slightly other rounds).
+- Added after the test, and marked so: the curve of error against the number of rounds, and a control with the outcomes shuffled in time. With the drift destroyed, averaging every round is fine again (0.059, which is the noise of the comparison).
+- Also added after the test: is the plan only better because its interval is wide (0.30 to 0.65)? No. With the same allowance averaging every round agrees 39.6% of the time.
+- **Not shown:** a gain in actual error from the best order (6%, one short run). There is one pause of 54 seconds in the data, which counting in rounds ignores.

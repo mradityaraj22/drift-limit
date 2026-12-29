@@ -13,6 +13,10 @@ A quantum computer is read by repeating a measurement and averaging. While that 
 - **To be twice as accurate, the machine must be eight times steadier.** In this model the limit grows with the cube root of the drift speed.
 - **A simple plan almost reaches it.** Measure what drifts slowly first and what drifts fast last, trust recent shots more, ignore the oldest. For slow drift, and with more independent shots than the plan needs, its 95% interval is within 0.2% of the limit, for any number of settings.
 
+- **It held up on a real qubit.** I replayed it on eight hours of published data from a trapped-ion qubit, with the rules fixed before I opened the outcomes. 98.4% of its reports agreed, within the allowed difference, with what the qubit did next. For ordinary averaging it was 28.7%, or 39.6% with the same allowance.
+
+![Real data: the qubit drifts, and averaging more rounds makes the answer worse](docs/hardware.png)
+
 ![Why the fastest-drifting setting goes last](docs/order.png)
 
 The mathematical tools are classical. For an order fixed in advance, a near-best estimate and a limit within a known factor of it were already known (Juditsky and Nemirovski, 2009). What I add is several settings competing for the same shots: the best order, and a limit that also covers methods that choose as they go. I did not find that in the work I read. That is not proof that nobody has done it.
@@ -30,10 +34,13 @@ The pass marks were committed before the experiments, in [ASSUMPTIONS.md](ASSUMP
 | Sharp interval against the limit, 800 problems | at most 0.2% longer |
 | Gain from the right order | median 14% when drift speeds differ up to 100 times, 9.6% for 10 times, 4.9% for 3 times. **Modest** |
 | Simulated 4-qubit device, first run | **failed**: it "passed" with an interval 26 times too wide. A solver error, now fixed and tested |
+| Real trapped-ion qubit: reports that agree with the next 50 rounds | 98.4% (mark 90%). Ordinary averaging: 28.7%, with the same allowance 39.6% |
+| Real qubit: averaging every round against the plan | error 0.44 against 0.10 |
+| Real qubit: gain from the right order | the guaranteed interval is 20% shorter, but the actual error only 6% smaller. **Not confirmed** by this short run |
 | Drift twice as fast as assumed | **the promise breaks**: 91% instead of 95%, and almost 0% at five times |
 | A sudden jump just before the report | **the promise breaks completely**: 0% |
 
-**No real quantum hardware data is used.** Everything is mathematics and simulation. The drift bound has to come from outside, and the method does not notice when it is wrong. All failures are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
+**The real data is one published run on one qubit, replayed.** I have not run a quantum computer myself. Everything else is mathematics and simulation. The drift bound has to come from outside, and the method does not notice when it is wrong. All failures are in [RESEARCH_LOG.md](RESEARCH_LOG.md).
 
 ## Use it
 ```python
@@ -63,7 +70,8 @@ It runs every test, repeats every experiment, rebuilds every number, figure and 
 | `src/driftlimit/core.py` | the plan, the interval and the limit |
 | `scripts/` | one script per experiment |
 | `results/` | every number, as JSON |
+| `data/` | the outcomes of the real qubit, from Proctor and others |
 | `DEFENCE.md` | the project in simple words, and hard questions |
 
 ## Licence
-Code: MIT, see [LICENSE](LICENSE). The paper: (c) 2026 Aditya Raj.
+Code: MIT, see [LICENSE](LICENSE). The paper: (c) 2026 Aditya Raj. The file in `data/` comes from [Proctor and others (2020)](https://doi.org/10.5281/zenodo.4033077), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); I kept only the Ramsey outcomes and changed the format.

@@ -5,10 +5,11 @@
 ## Done
 - Question, model and pass marks, committed before the experiments.
 - Proofs of two intervals, the best plan, the cube-root law, the mixing formula, and a limit that the sharp interval almost reaches.
+- Test on published data from a real trapped-ion qubit, with the rules committed first (1b86106).
 - Solver, tests, experiments, failure log, paper and one-command rebuild.
 
 ## Not done
-- Test on real, time-ordered hardware data. A candidate is the public trapped-ion data of Proctor and others (Zenodo, doi:10.5281/zenodo.4033077, CC BY 4.0). The rules and pass marks must be written before the data is opened.
+- More real machines: superconducting qubits, several qubits, other days.
 - A shorter interval that uses the variance of the outcomes.
 - A limit for methods that choose when to report.
 - An outside expert to read the proofs.

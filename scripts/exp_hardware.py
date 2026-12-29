@@ -89,6 +89,8 @@ def analyse(y, rng):
         ok = np.abs(r["errors"]["sharp plan"]) <= r["allowed"]
         usual_ok = np.abs(r["errors"]["average everything"]) <= r["usual_allowed"]
         single.append({"circuit": i, "rho": rho[i], "clear_drift": bool(drifts[i]), "coverage": ok.mean(), "usual_coverage": usual_ok.mean(), "reports": len(ok),
+                       # added after the test: averaging everything, but with the plan's wider allowance
+                       "usual_coverage_same_allowance": np.mean(np.abs(r["errors"]["average everything"]) <= r["allowed"]),
                        "allowed": r["allowed"], "rounds_used": r["rounds_used"], "half_width": r["half_width"]["sharp plan"],
                        **{f"rms {m}": rms(e) for m, e in r["errors"].items()}})
         if drifts[i]:
@@ -104,7 +106,7 @@ def analyse(y, rng):
         e = r["errors"]
         low = bootstrap_low(e["average everything"] ** 2 - e["sharp plan"] ** 2, r["times"], rng)
         noise = np.sqrt(np.sum(c**2 * (1 - np.mean(second[pick], 1) ** 2)) / AHEAD)
-        out[f"sum_{name}"] = {"circuits": int(pick.sum()), "reports": len(r["times"]), "rounds_used": r["rounds_used"],
+        out[f"sum_{name}"] = {"first_report": int(r["times"][0]), "circuits": int(pick.sum()), "reports": len(r["times"]), "rounds_used": r["rounds_used"],
                               "half_width": r["half_width"], "allowed": r["allowed"], "noise_of_comparison": noise,
                               "coverage": np.mean(np.abs(e["sharp plan"]) <= r["allowed"]),
                               "usual_coverage": np.mean(np.abs(e["average everything"]) <= r["usual_allowed"]), "rms": {m: rms(x) for m, x in e.items()},
@@ -115,6 +117,22 @@ def analyse(y, rng):
     broken = [b for b in broken if b["speed"] > b["bound"]]
     out["O"] = {"bounds_broken": broken, "pass": not broken}
     return out
+
+
+def windows(y, times):
+    """Drawn after the test, for the figure: error of plain averages over the last n rounds, one circuit per round."""
+    k, turn, rows = len(y), np.arange(y.shape[1]) % len(y), []
+    ahead = np.array([y[:, t:t + AHEAD].mean() for t in times])
+    for n in (12, 24, 48, 96, 192, 384, 768, 1536, 3072, None):
+        est = [np.mean([y[i, (0 if n is None else t - n):t][turn[(0 if n is None else t - n):t] == i].mean() for i in range(k)]) for t in times]
+        rows.append({"rounds": n or float(np.mean(times)), "everything": n is None, "rms": float(np.sqrt(np.mean((np.array(est) - ahead) ** 2)))})
+    return rows
+
+
+def shuffled_control(y, times, rng):
+    """The same outcomes in random time order: with the drift destroyed, averaging everything should be fine again."""
+    mixed = np.array([rng.permutation(row) for row in y])
+    return windows(mixed, times)[-1]["rms"]
 
 
 def invented(rng, rounds=6000):
@@ -131,10 +149,10 @@ def invented(rng, rounds=6000):
 def one_dry(seed):
     rng = np.random.default_rng([401, seed])
     r = analyse(invented(rng), rng)
-    return {"drifting": r["circuits_with_clear_drift"], "coverage": r.get("M", {}).get("coverage", np.nan), "usual_coverage": r.get("M", {}).get("usual_coverage", np.nan),
+    return {"drifting": r["circuits_with_clear_drift"], "coverage": r.get("M", {}).get("coverage"), "usual_coverage": r.get("M", {}).get("usual_coverage"),
             "M": r.get("M", {}).get("pass"), "N": r.get("N", {}).get("pass"), "O": r["O"]["pass"],
-            "rms_plan": r.get("sum_drifting", {}).get("rms", {}).get("sharp plan", np.nan),
-            "rms_all": r.get("sum_drifting", {}).get("rms", {}).get("average everything", np.nan)}
+            "rms_plan": r.get("sum_drifting", {}).get("rms", {}).get("sharp plan"),
+            "rms_all": r.get("sum_drifting", {}).get("rms", {}).get("average everything")}
 
 
 def load():
@@ -149,4 +167,10 @@ if __name__ == "__main__":
         share = lambda k: {str(v): sum(r[k] is v for r in rows) for v in (True, False, None)}
         save("hardware_dry", {"runs": len(rows), "M": share("M"), "N": share("N"), "O": share("O"), "rows": rows})
     else:
-        save("hardware", analyse(load(), np.random.default_rng(402)))
+        y = load()
+        result = analyse(y, np.random.default_rng(402))
+        save("hardware", result)
+        pick = result["rho"] > SLOWEST
+        times = np.arange(result["sum_drifting"]["first_report"], y.shape[1] - AHEAD + 1, STEP)
+        save("hardware_windows", {"rows": windows(y[pick], times), "shuffled_everything": shuffled_control(y[pick], times, np.random.default_rng(403)),
+                                  "seconds_per_round": 4.88, "blocks": {str(2**i): y[i].reshape(-1, 100).mean(1) for i in (4, 10, 13)}})
