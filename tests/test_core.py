@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from scipy.stats import binom, norm
 
-from driftlimit import best_weights, error_of_best_test, fixed_plan, floor, limit, plan
+from driftlimit import add_dead_time, best_weights, drift_bound, error_of_best_test, fixed_plan, floor, limit, plan, small_plan
 from driftlimit.core import _energy, _runs, z_hoeffding
 
 
@@ -141,3 +141,34 @@ def test_nearly_equal_drift_bounds(diff):
     p = plan(c, rho, 200_000)
     assert p.gap < 0.01
     assert p.half_width == pytest.approx(plan(c, [6.4625e-6, 6.4625e-6, 2.87e-7], 200_000).half_width, rel=diff + 0.01)
+
+
+def test_drift_bound_formula_and_confidence():
+    x = np.concatenate([np.ones(10), -np.ones(10), -np.ones(7)])          # last, incomplete block is dropped
+    assert drift_bound(x, 10, 0.05, spacing=3) == pytest.approx((2 + 2 * np.sqrt(np.log(20) / 10)) / 30)
+    rng, rho, b = np.random.default_rng(31), 2e-3, 100
+    mean = rho * np.arange(2 * b) - rho * b                               # top speed all the time
+    r = np.array([drift_bound(np.where(rng.random(2 * b) < (1 + mean) / 2, 1, -1), b, 0.2) for _ in range(4000)])
+    assert np.mean(r >= rho) >= 0.8
+    with pytest.raises(ValueError):
+        drift_bound(np.ones(15), 10)
+
+
+def test_dead_time_is_lost_time():
+    s = add_dead_time([0, 0, 1, 2, 2], 3)
+    assert s.tolist() == [0, 0, -1, -1, -1, 1, -1, -1, -1, 2, 2]
+    c, rho, z = np.array([1, -0.5]), np.array([1e-4, 2e-3]), z_hoeffding(0.05)
+    p = plan(c, rho, 3000)
+    late = add_dead_time(p.setting, 40)[::-1]
+    v, h = best_weights(late, c, rho, z)
+    assert (v[late == -1] == 0).all()
+    assert p.half_width < h <= p.floor + 41 * np.sum(np.abs(c) * rho)
+
+
+def test_small_plan_is_a_valid_better_plan():
+    rng = np.random.default_rng(32)
+    for _ in range(5):
+        c, rho = rng.uniform(0.2, 1, 2), rng.uniform(0, 0.5, 2)
+        q = small_plan(c, rho, 7)
+        assert floor(c, rho, 7) - 1e-9 <= q.half_width <= plan(c, rho, 7).half_width + 1e-12
+        assert [q.weight[q.setting == i].sum() for i in range(2)] == pytest.approx(list(c))

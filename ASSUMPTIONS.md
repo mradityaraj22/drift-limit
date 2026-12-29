@@ -77,3 +77,24 @@ The check found that the limit could be proved in a stronger form, and that a sh
 - **Tried first on 60 invented runs** (`results/hardware_dry.json`). M passed in 52 of the 53 runs with clear drift, and the control in none. N passed in 41 of 43. O failed in 7 of 60, so it can fail here too. After the first try I replaced a weaker mark for M (about 84%) by 90%, and added the control.
 - **Seen before writing this:** the published paper, the list of files, the README, the layout of the data file with the outcomes hidden, and the first cells of the authors' notebook. These cells list the drift frequencies that the authors found, so I knew that the drift is slow. I have not seen any outcome.
 - One change of the model: a round takes about 4.9 seconds, so "per shot" means "per round" here.
+
+## Revision of 29 December 2026: rules written before these runs
+A reader asked for five things: drift bounds that come with a stated confidence, a second hardware data set, stronger rivals, the cost of changing settings, and better plans for very few shots. New results: a drift bound from calibration (Proposition 9), lost time at each change of setting (Corollary 10), and a search for small plans. New random numbers are used for every test.
+
+| Test | Passes if |
+| --- | --- |
+| P. Drift bound from calibration | 4 random problems, 1 to 4 settings, 500 repeats each. Calibration: five blocks of 3ρ^(-2/3) shots per setting, drift at top speed in two neighbouring blocks. All bounds are large enough in 99% of the repeats and the interval covers in 95% (both less three simulation standard errors), and the median interval is at most 50% longer than with known bounds |
+| Q. Time lost at each change of setting | 40 random problems, 2 to 6 settings, 0, 100, 1,000 or 5,000 lost shots per change: the half-width is always inside the bound of Corollary 10, and the median gain over the best plan that takes the settings in turn is larger at 1,000 lost shots than at none |
+| R. A handful of shots | 60 random problems with 6 to 10 shots: the searched plan is within 1% of the best of all orders |
+| S. Two more real runs | in each, at least 90% of the reports agree with the next 50 outcomes, all circuits together, one at a time |
+| T. Drifting run | for the longest circuit of run 1 (2,048 idle steps) averaging everything has the larger mean squared error, and the 2.5% point of the difference is above zero (blocks of 500 slots) |
+| U. Control: the stabilised run | for the same 2,048 steps in run 2 this is **not** so |
+
+- **Also in P, without a mark:** drift that turns round ten times inside every block. The proposition does not cover it.
+- **Data for S, T and U.** The two gate-set-tomography runs in the archive of Proctor and others (2020). Run 1: 300 rounds in 5.4 hours. Run 2: 328 rounds in 40 hours, after the authors had stabilised the qubit. For each number n of idle steps (1 to 2,048 and 1 to 16,384) I take the eight circuits "quarter turn, idle n times, quarter turn" whose ideal average is plus or minus the sine of the idle phase. The signs come from the ideal rotations. So there are eight outcomes per round for each n, sorted by time, and one outcome is one slot.
+- **Bounds.** Proposition 9 on the first half, blocks of 150 slots, confidence 99%. No other tuning. The test is the second half, with the comparison rule of test M.
+- **Rivals, without a mark:** a recent window, exponential forgetting and a straight-line trend, each with its best length for every circuit taken from the first half; a window that adapts by itself; a Kalman filter whose drift speed is fitted to the first half; and averaging everything. They measure the circuits in turn and get the same number of slots. The target is the average of the circuits with clear drift by the rule of test N, or of all circuits if there are fewer than two.
+- **What I expect.** In 12 invented runs (`results/idle_dry.json`) the rivals had a *smaller* typical error than the plan. The bounds with 99% confidence are cautious, and the plan minimises the guaranteed error, not the typical one. I expect the same on the real runs and will report it. The Kalman filter also gives intervals, without a guarantee: in the invented runs they agreed less often than the plan's.
+- The Ramsey run is analysed again with the new bounds and the rivals. Its outcomes were seen before, so this has no pass mark.
+- **Seen before writing this:** names of the circuits, times and number of outcomes of both runs, and from the published paper that run 1 drifts and that drift was suppressed in run 2. No outcome of these runs. Trial runs of P, Q and R with other random numbers passed.
+- Run 2 has pauses of up to 2.6 hours. Counting in slots ignores them.

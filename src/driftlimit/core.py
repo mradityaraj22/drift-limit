@@ -396,3 +396,53 @@ def fixed_plan(setting_in_time, c, rho, delta=0.05):
     s = np.asarray(setting_in_time)
     v, h = best_weights(s[::-1], c, rho, z_hoeffding(delta))
     return Plan(s.copy(), v[::-1].copy(), rho, delta, h, floor(c, rho, len(s), delta))
+
+
+def drift_bound(outcomes, block, gamma=0.01, spacing=1):
+    """A drift bound from calibration data of one setting, in time order (Proposition 9).
+
+    With probability at least 1 - gamma it is no smaller than the fastest mean change between
+    neighbouring blocks. So it covers a drift that shows its top speed for two neighbouring blocks.
+    It cannot see a faster change inside a block, or one that starts after the calibration.
+    spacing is the time between two of these outcomes, counted in shots.
+    """
+    x = np.asarray(outcomes, float)
+    m = x[: len(x) // block * block].reshape(-1, block).mean(1)
+    if len(m) < 2 or not 0 < gamma < 1:
+        raise ValueError("need at least two blocks and gamma between 0 and 1")
+    return float((np.abs(np.diff(m)).max() + 2 * np.sqrt(np.log(1 / gamma) / block)) / (block * spacing))
+
+
+def add_dead_time(setting_in_time, gap):
+    """The same order with `gap` lost shots (-1) at each change of setting."""
+    s = np.asarray(setting_in_time)
+    cuts = np.flatnonzero(np.diff(s)) + 1
+    return np.insert(s, np.repeat(cuts, gap), -1)
+
+
+def small_plan(c, rho, shots, delta=0.05):
+    """A better order for a handful of shots, where rounding matters: start from plan() and try
+    every change of one shot and every swap of two, until nothing helps. Meant for up to about 30 shots."""
+    c, rho = _check(c, rho)
+    z, k, shots = z_hoeffding(delta), len(c), int(shots)
+    first = plan(c, rho, shots, delta).setting[::-1]
+    slow = np.argsort(rho)[::-1]
+    starts = [np.concatenate([first, np.full(shots - len(first), slow[-1])]),
+              np.resize(slow, shots)]                       # by age: fastest first, then in turn
+    best_s, best_h = None, np.inf
+    for s in starts:
+        h, better = best_weights(s, c, rho, z)[1], True
+        while better:
+            better, tries = False, []
+            for a in range(shots):
+                tries += [(a, a, i, i) for i in range(k) if i != s[a]]
+                tries += [(a, b, s[b], s[a]) for b in range(a + 1, shots) if s[a] != s[b]]
+            for a, b, x, y in tries:
+                new = s.copy()
+                new[a], new[b] = x, y
+                hn = best_weights(new, c, rho, z)[1]
+                if hn < h * (1 - 1e-12):
+                    s, h, better = new, hn, True
+        if h < best_h:
+            best_s, best_h = s, h
+    return fixed_plan(best_s[::-1], c, rho, delta)
