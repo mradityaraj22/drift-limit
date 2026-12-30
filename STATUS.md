@@ -8,7 +8,7 @@
 - Test on published data from a real trapped-ion qubit, with the rules committed first (1b86106).
 - Revision after a reader's comments: drift bounds from calibration, time lost at changes of setting, small plans, two more real runs, six rival methods, comparison with the closest work. Rules committed first (99766dd).
 - Solver, tests, experiments, failure log, paper and one-command rebuild.
-- DOI of the preprint, on Zenodo: [10.5281/zenodo.25796771](https://doi.org/10.5281/zenodo.25796771). Page and paper on the [website](https://theeternity.vercel.app/projects/001-the-drift-limit).
+- Preprint published on Zenodo on 30 December 2026: [10.5281/zenodo.25796771](https://doi.org/10.5281/zenodo.25796771). Page and paper on the [website](https://theeternity.vercel.app/projects/001-the-drift-limit).
 
 ## Not done
 - Another kind of machine, such as superconducting qubits, and a run planned in advance on a real processor.

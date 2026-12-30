@@ -86,4 +86,4 @@ It runs every test, repeats every experiment, rebuilds every number, figure and 
 Raj, A. (2026). *The Drift Limit: How accurately can a changing quantum computer be measured, however many shots are taken?* Preprint. Zenodo. [doi:10.5281/zenodo.25796771](https://doi.org/10.5281/zenodo.25796771)
 
 ## Licence
-Code: MIT, see [LICENSE](LICENSE). The paper: (c) 2026 Aditya Raj. The files in `data/` come from [Proctor and others (2020)](https://doi.org/10.5281/zenodo.4033077), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); I kept only the Ramsey and idle circuits and changed the format.
+Code: MIT, see [LICENSE](LICENSE). The paper: (c) 2026 Aditya Raj, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), as published on Zenodo. The files in `data/` come from [Proctor and others (2020)](https://doi.org/10.5281/zenodo.4033077), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); I kept only the Ramsey and idle circuits and changed the format.
