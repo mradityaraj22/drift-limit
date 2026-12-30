@@ -1,5 +1,7 @@
 # The project in simple words, and hard questions
 
+Paper: [doi:10.5281/zenodo.25796771](https://doi.org/10.5281/zenodo.25796771)
+
 ## In one minute
 Imagine weighing a block of ice again and again to get a precise answer. The ice melts while you weigh it. A thousand weighings are better than ten, but a million are worse, because most of them describe ice that is gone.
 

@@ -6,12 +6,12 @@
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{graphicx,booktabs,microtype,fancyhdr,caption,array}
 \usepackage[authoryear,round]{natbib}
-\usepackage[hidelinks,pdftitle={The Drift Limit},pdfauthor={Aditya Raj}]{hyperref}
+\usepackage[hidelinks,pdftitle={The Drift Limit},pdfauthor={Aditya Raj},pdfsubject={Preprint, doi:10.5281/zenodo.25796771}]{hyperref}
 \usepackage{xurl}
 \input{generated/numbers}
 \captionsetup{font=small,labelfont=bf}
 \pagestyle{fancy}\fancyhf{}
-\lhead{\small\itshape Preprint}\rhead{\small The Drift Limit}\cfoot{\thepage}
+\lhead{\small\itshape Preprint, \href{https://doi.org/10.5281/zenodo.25796771}{doi:10.5281/zenodo.25796771}}\rhead{\small The Drift Limit}\cfoot{\thepage}
 \setlength{\headheight}{14pt}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -20,7 +20,7 @@
 \DeclareMathOperator{\sgn}{sgn}
 \title{\textbf{The Drift Limit}\\[4pt]\large How accurately can a changing quantum computer be measured,\\however many shots are taken?}
 \author{Aditya Raj\\[2pt]\small Independent student project. The author studies at the University of Edinburgh,\\\small which has not reviewed, funded or endorsed this work.}
-\date{29 December 2026\\[4pt]\textbf{Preprint}}
+\date{29 December 2026\\[4pt]\textbf{Preprint}\\[2pt]\small\href{https://doi.org/10.5281/zenodo.25796771}{doi:10.5281/zenodo.25796771}}
 \begin{document}
 \maketitle\thispagestyle{fancy}
 
@@ -321,7 +321,7 @@ The right side of Figure~\ref{fig:gains} breaks the assumption on purpose. If th
 \section{Conclusion}
 In the model of this paper, where each mean drifts by at most a known amount per shot and one setting is measured per shot, there is an accuracy that more shots cannot buy. For a drift of $\rho$ per shot it is of order $\rho^{1/3}$. For slow drift and enough independent shots the limit can almost be reached, and by a simple plan: measure what drifts slowly first and what drifts fast last, trust recent shots more, and ignore the oldest. On recorded data from a drifting qubit its reports agreed with the next outcomes far more often than those of ordinary averaging, at the price of wide intervals. Where there was less drift, ordinary averaging had the smaller typical error. The order itself brings a modest gain over good mixing, which grows with the difference between the drift speeds and with the time lost at each change of setting. Within this model, once enough shots are taken, only a steadier or a faster machine helps.
 
-\paragraph{Code and data.} All code, tests, results and the log of failures are at \url{https://github.com/mradityaraj22/drift-limit}. One command rebuilds the results, the numbers taken from them, the figures and this paper.
+\paragraph{Code and data.} All code, tests, results and the log of failures are at \url{https://github.com/mradityaraj22/drift-limit}. This preprint has the DOI \href{https://doi.org/10.5281/zenodo.25796771}{10.5281/zenodo.25796771}. One command rebuilds the results, the numbers taken from them, the figures and this paper.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}

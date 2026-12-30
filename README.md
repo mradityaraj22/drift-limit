@@ -4,6 +4,8 @@
 
 ETERNITY, Investigation 001. By Aditya Raj. This is an independent student project. The University of Edinburgh, where I study, has not reviewed, funded or endorsed it.
 
+**Preprint:** [PDF](paper/drift-limit.pdf), [doi:10.5281/zenodo.25796771](https://doi.org/10.5281/zenodo.25796771)
+
 ![More shots can make the answer worse](docs/more-shots.png)
 
 ## The answer
@@ -73,12 +75,15 @@ It runs every test, repeats every experiment, rebuilds every number, figure and 
 ## Where things are
 | Path | What |
 | --- | --- |
-| `paper/drift-limit.pdf` | the paper (preprint) with all proofs |
+| `paper/drift-limit.pdf` | the paper (preprint) with all proofs, [doi:10.5281/zenodo.25796771](https://doi.org/10.5281/zenodo.25796771) |
 | `src/driftlimit/core.py` | the plan, the interval and the limit |
 | `scripts/` | one script per experiment |
 | `results/` | every number, as JSON |
 | `data/` | the outcomes of the real qubits, from Proctor and others. `scripts/recheck_hardware.py` and `scripts/recheck_idle.py` check them against the original archive |
 | `DEFENCE.md` | the project in simple words, and hard questions |
+
+## Cite the paper
+Raj, A. (2026). *The Drift Limit: How accurately can a changing quantum computer be measured, however many shots are taken?* Preprint. Zenodo. [doi:10.5281/zenodo.25796771](https://doi.org/10.5281/zenodo.25796771)
 
 ## Licence
 Code: MIT, see [LICENSE](LICENSE). The paper: (c) 2026 Aditya Raj. The files in `data/` come from [Proctor and others (2020)](https://doi.org/10.5281/zenodo.4033077), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); I kept only the Ramsey and idle circuits and changed the format.

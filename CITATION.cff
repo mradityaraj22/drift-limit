@@ -9,3 +9,14 @@ version: 0.1.0
 date-released: 2026-12-29
 license: MIT
 repository-code: "https://github.com/mradityaraj22/drift-limit"
+preferred-citation:
+  type: generic
+  title: "The Drift Limit: How accurately can a changing quantum computer be measured, however many shots are taken?"
+  authors:
+    - family-names: Raj
+      given-names: Aditya
+  year: 2026
+  publisher:
+    name: Zenodo
+  doi: 10.5281/zenodo.25796771
+  notes: "Preprint"
